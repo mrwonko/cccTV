@@ -1,19 +1,27 @@
 package de.stefanmedack.ccctv.di.modules
 
 import android.content.Context
+import com.squareup.moshi.Moshi
 import dagger.Module
 import dagger.Provides
 import de.stefanmedack.ccctv.BuildConfig
 import de.stefanmedack.ccctv.di.Scopes.ApplicationContext
 import de.stefanmedack.ccctv.di.Scopes.CacheDir
 import de.stefanmedack.ccctv.util.CACHE_MAX_SIZE_HTTP
+import de.stefanmedack.ccctv.util.ReleaseDateAdapter
 import info.metadude.java.library.brockman.ApiModule.provideStreamsService
 import info.metadude.java.library.brockman.StreamsService
-import info.metadude.kotlin.library.c3media.RxApiModule.provideRxC3MediaService
 import info.metadude.kotlin.library.c3media.RxC3MediaService
+import info.metadude.kotlin.library.c3media.adapters.AspectRatioAdapter
+import info.metadude.kotlin.library.c3media.adapters.LanguageAdapter
+import info.metadude.kotlin.library.c3media.adapters.MimeTypeAdapter
+import info.metadude.kotlin.library.c3media.adapters.OffsetDateTimeAdapter
 import okhttp3.Cache
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
+import retrofit2.Retrofit
+import retrofit2.adapter.rxjava2.RxJava2CallAdapterFactory
+import retrofit2.converter.moshi.MoshiConverterFactory
 import java.io.File
 import javax.inject.Singleton
 
@@ -23,7 +31,7 @@ class C3MediaModule {
     @Provides
     @Singleton
     fun provideC3MediaService(okHttpClient: OkHttpClient): RxC3MediaService {
-        return provideRxC3MediaService("https://api.media.ccc.de", okHttpClient)
+        return createC3MediaService("https://api.media.ccc.de", okHttpClient)
     }
 
     @Provides
@@ -56,3 +64,18 @@ class C3MediaModule {
     @Singleton
     fun provideCacheDir(@ApplicationContext context: Context): File = context.cacheDir
 }
+
+/** Same setup as in the c3media library, except for [ReleaseDateAdapter] */
+fun createC3MediaService(baseUrl: String, okHttpClient: OkHttpClient): RxC3MediaService = Retrofit.Builder()
+        .baseUrl(baseUrl)
+        .addCallAdapterFactory(RxJava2CallAdapterFactory.create())
+        .addConverterFactory(MoshiConverterFactory.create(Moshi.Builder()
+                .add(OffsetDateTimeAdapter())
+                .add(ReleaseDateAdapter())
+                .add(LanguageAdapter())
+                .add(AspectRatioAdapter())
+                .add(MimeTypeAdapter())
+                .build()))
+        .client(okHttpClient)
+        .build()
+        .create(RxC3MediaService::class.java)
