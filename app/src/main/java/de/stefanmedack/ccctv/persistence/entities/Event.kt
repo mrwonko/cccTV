@@ -21,7 +21,10 @@ import org.threeten.bp.OffsetDateTime
                     onDelete = NO_ACTION
             )],
         indices = [
-            Index(name = "conference_idx", value = ["conference_acronym"])
+            Index(name = "conference_idx", value = ["conference_acronym"]),
+            // for the home screen, which would otherwise read all events several times
+            Index(name = "event_popularity_idx", value = ["view_count", "date"]),
+            Index(name = "event_date_idx", value = ["date"])
         ]
 )
 data class Event(

@@ -22,7 +22,7 @@ import de.stefanmedack.ccctv.persistence.entities.PlayPosition
             Event::class,
             PlayPosition::class
         ],
-        version = 6)
+        version = 7)
 @TypeConverters(C3TypeConverters::class)
 abstract class C3Db : RoomDatabase() {
 

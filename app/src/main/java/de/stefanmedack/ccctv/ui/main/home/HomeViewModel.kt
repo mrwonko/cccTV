@@ -30,7 +30,6 @@ class HomeViewModel @Inject constructor(
         get() = Flowables.combineLatest(
                 bookmarks,
                 playedEvents,
-                promotedEvents,
                 trendingEvents,
                 popularEvents,
                 recentEvents,
@@ -42,9 +41,6 @@ class HomeViewModel @Inject constructor(
 
     private val playedEvents: Flowable<List<Event>>
         get() = eventRepository.getPlayedEvents()
-
-    private val promotedEvents: Flowable<List<Event>>
-        get() = eventRepository.getPromotedEvents()
 
     private val trendingEvents: Flowable<List<Event>>
         get() = eventRepository.getTrendingEvents()

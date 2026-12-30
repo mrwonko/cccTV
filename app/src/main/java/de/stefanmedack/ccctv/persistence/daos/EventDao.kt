@@ -18,7 +18,7 @@ interface EventDao {
     @Query("SELECT * FROM Events WHERE id in (:ids)")
     fun getEvents(ids: List<String>): Flowable<List<Event>>
 
-    @Query("SELECT * FROM Events ORDER BY date(date) DESC Limit 25")
+    @Query("SELECT * FROM Events ORDER BY date DESC Limit 25")
     fun getRecentEvents(): Flowable<List<Event>>
 
     @Query("SELECT * FROM Events WHERE promoted = 1 Limit 25")

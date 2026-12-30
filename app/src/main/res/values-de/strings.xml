@@ -10,7 +10,6 @@
 
     <string name="home_header_bookmarked">Auf Deiner Watchlist</string>
     <string name="home_header_played">Weiter schauen</string>
-    <string name="home_header_promoted">Ausgewählte Videos</string>
     <string name="home_header_trending">Trending Videos</string>
     <string name="home_header_recent">Neueste Videos</string>
     <string name="home_header_popular">Populärste Videos</string>
