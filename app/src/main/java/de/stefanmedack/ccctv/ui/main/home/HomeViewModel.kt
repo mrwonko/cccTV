@@ -1,33 +1,28 @@
 package de.stefanmedack.ccctv.ui.main.home
 
-import de.stefanmedack.ccctv.model.Resource
+import android.arch.lifecycle.ViewModel
+import de.stefanmedack.ccctv.model.UpdateState
 import de.stefanmedack.ccctv.persistence.entities.Event
 import de.stefanmedack.ccctv.repository.ConferenceRepository
 import de.stefanmedack.ccctv.repository.EventRepository
-import de.stefanmedack.ccctv.ui.base.BaseDisposableViewModel
 import de.stefanmedack.ccctv.ui.main.home.uiModel.HomeUiModel
 import de.stefanmedack.ccctv.util.applySchedulers
 import io.reactivex.Flowable
 import io.reactivex.android.schedulers.AndroidSchedulers
 import io.reactivex.rxkotlin.Flowables
-import io.reactivex.rxkotlin.subscribeBy
-import timber.log.Timber
 import javax.inject.Inject
 
 class HomeViewModel @Inject constructor(
         private val eventRepository: EventRepository,
         private val conferenceRepository: ConferenceRepository
-) : BaseDisposableViewModel(), Inputs, Outputs {
+) : ViewModel(), Inputs, Outputs {
 
     internal val inputs: Inputs = this
     internal val outputs: Outputs = this
 
-    override fun retryUpdate() {
-        disposables.add(conferenceRepository.updateContent()
-                .subscribeBy(onError = { Timber.w(it, "Could not update content") }))
-    }
+    override fun startUpdate() = conferenceRepository.startUpdate()
 
-    override val updateState: Flowable<Resource<Unit>>
+    override val updateState: Flowable<UpdateState>
         get() = conferenceRepository.updateState
                 .observeOn(AndroidSchedulers.mainThread())
 

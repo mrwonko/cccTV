@@ -73,6 +73,15 @@
     <string name="error_not_found">media.ccc.de does not have this content (anymore).</string>
     <string name="error_generic">Something went wrong while loading.</string>
 
+    <!-- Refresh -->
+    <string name="main_refresh">Refresh Videos</string>
+    <string name="refresh_description">Look for new videos on media.ccc.de. Only conferences with new videos are loaded.</string>
+    <string name="refresh_finished">All videos are up to date.</string>
+    <string name="refresh_progress">Loading conference %1$d of %2$d</string>
+    <string name="action_refresh">Refresh</string>
+    <string name="home_empty">No videos have been loaded yet. Loading all conferences for the first time takes a while.</string>
+    <string name="action_load_videos">Load videos</string>
+
     <string name="implement_me_toast">Uups, this feature is still missing - check back later</string>
 
 </resources>

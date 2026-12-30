@@ -1,15 +1,28 @@
 package de.stefanmedack.ccctv.repository
 
+import com.squareup.moshi.JsonDataException
 import de.stefanmedack.ccctv.model.Resource
+import de.stefanmedack.ccctv.model.UpdateState
 import de.stefanmedack.ccctv.persistence.daos.ConferenceDao
+import de.stefanmedack.ccctv.persistence.daos.ConferenceUpdateDao
 import de.stefanmedack.ccctv.persistence.daos.EventDao
+import de.stefanmedack.ccctv.persistence.entities.ConferenceUpdate
 import de.stefanmedack.ccctv.persistence.entities.ConferenceWithEvents
 import de.stefanmedack.ccctv.persistence.toEntity
+import de.stefanmedack.ccctv.util.MAX_PARALLEL_REQUESTS
 import de.stefanmedack.ccctv.util.applySchedulers
 import info.metadude.kotlin.library.c3media.RxC3MediaService
+import io.reactivex.Completable
 import io.reactivex.Flowable
 import io.reactivex.Single
 import io.reactivex.processors.BehaviorProcessor
+import io.reactivex.rxkotlin.subscribeBy
+import io.reactivex.schedulers.Schedulers
+import org.threeten.bp.LocalDate
+import retrofit2.HttpException
+import timber.log.Timber
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
 import javax.inject.Inject
 import javax.inject.Singleton
 import de.stefanmedack.ccctv.persistence.entities.Conference as ConferenceEntity
@@ -19,39 +32,88 @@ import info.metadude.kotlin.library.c3media.models.Conference as ConferenceRemot
 class ConferenceRepository @Inject constructor(
         private val mediaService: RxC3MediaService,
         private val conferenceDao: ConferenceDao,
+        private val conferenceUpdateDao: ConferenceUpdateDao,
         private val eventDao: EventDao
 ) {
-    private val updateStateProcessor = BehaviorProcessor.createDefault<Resource<Unit>>(Resource.Loading()).toSerialized()
+    private val isUpdating = AtomicBoolean(false)
+    private val updateStateProcessor = BehaviorProcessor.createDefault<UpdateState>(UpdateState.Idle).toSerialized()
 
-    /** State of the most recent [updateContent] */
-    val updateState: Flowable<Resource<Unit>> = updateStateProcessor.onBackpressureLatest()
+    val updateState: Flowable<UpdateState> = updateStateProcessor.onBackpressureLatest()
 
     val conferences: Flowable<Resource<List<ConferenceEntity>>>
-        get() = conferenceResource(forceUpdate = false)
+        get() = conferenceResource()
 
     fun conferenceWithEvents(acronym: String): Flowable<Resource<ConferenceWithEvents>> =
-            conferenceWithEventsResource(acronym, forceUpdate = false)
+            conferenceWithEventsResource(acronym)
 
     fun loadedConferences(conferenceGroup: String): Flowable<Resource<List<ConferenceEntity>>> = conferenceDao
             .getConferences(conferenceGroup)
             .map<Resource<List<ConferenceEntity>>> { Resource.Success(it) }
             .applySchedulers()
 
-    fun updateContent(): Single<List<Resource<ConferenceWithEvents>>> = conferenceResource(forceUpdate = true)
-            .filter { it is Resource.Success }
-            .firstOrError()
-            .flattenAsFlowable { it.data }
-            .flatMap({
-                conferenceWithEventsResource(acronym = it.acronym, forceUpdate = true)
-                        .filter { it is Resource.Success }
-            }, MAX_PARALLEL_UPDATES)
-            .applySchedulers()
-            .toList()
-            .doOnSubscribe { updateStateProcessor.onNext(Resource.Loading()) }
-            .doOnSuccess { updateStateProcessor.onNext(Resource.Success(Unit)) }
-            .doOnError { updateStateProcessor.onNext(Resource.Error("Could not update content", cause = it)) }
+    /** Runs [updateContent] independently of the current screen, unless it is running already. Progress is reported by [updateState]. */
+    fun startUpdate() {
+        if (isUpdating.compareAndSet(false, true)) {
+            updateContent()
+                    .doFinally { isUpdating.set(false) }
+                    .subscribeBy(onError = { Timber.w(it, "Could not update content") })
+        }
+    }
 
-    private fun conferenceResource(forceUpdate: Boolean): Flowable<Resource<List<ConferenceEntity>>> = object
+    /**
+     * Fetches the list of all conferences, followed by the events of those conferences which have released something since the last time.
+     *
+     * Stops as soon as the server can not be reached or rejects a request. Everything fetched until then does not have to be fetched again.
+     */
+    fun updateContent(): Completable = mediaService.getConferences()
+            .subscribeOn(Schedulers.io())
+            .map { response -> response.conferences?.mapNotNull { it?.toEntity() } ?: listOf() }
+            .doOnSuccess { conferenceDao.insertAll(it) }
+            .map { findOutdated(it) }
+            .flatMapCompletable { fetchAllEvents(it) }
+            .doOnSubscribe { updateStateProcessor.onNext(UpdateState.Running()) }
+            .doOnComplete { updateStateProcessor.onNext(UpdateState.Finished) }
+            .doOnError { updateStateProcessor.onNext(UpdateState.Failed(it)) }
+
+    private fun findOutdated(conferences: List<ConferenceEntity>): List<ConferenceEntity> {
+        val fetchDates = conferenceUpdateDao.getAll().associate { it.acronym to it.fetchedOn }
+        return conferences
+                .filter { conference -> fetchDates[conference.acronym]?.let { conference.mightHaveChangedSince(it) } ?: true }
+                .sortedByDescending { it.eventLastReleasedAt ?: LocalDate.MIN }
+    }
+
+    // There is only a date without time available, so more events could have been released later on the day of the last fetch.
+    // The additional day accounts for time zones and events which are published with a delay.
+    private fun ConferenceEntity.mightHaveChangedSince(fetchedOn: LocalDate): Boolean =
+            eventLastReleasedAt?.let { it >= fetchedOn.minusDays(1) } ?: false
+
+    private fun fetchAllEvents(conferences: List<ConferenceEntity>): Completable {
+        val done = AtomicInteger()
+        updateStateProcessor.onNext(UpdateState.Running(0, conferences.size))
+        return Flowable.fromIterable(conferences)
+                .flatMapCompletable({ conference ->
+                    fetchEvents(conference.acronym)
+                            .doOnComplete { updateStateProcessor.onNext(UpdateState.Running(done.incrementAndGet(), conferences.size)) }
+                }, false, MAX_PARALLEL_REQUESTS)
+    }
+
+    private fun fetchEvents(acronym: String): Completable = mediaService.getConference(acronym)
+            .subscribeOn(Schedulers.io())
+            .doOnSuccess { saveEvents(acronym, it) }
+            .toCompletable()
+            .onErrorComplete { error ->
+                // stop when the server or the connection has a problem, but do not let a single broken conference block all others
+                val isBrokenConference = (error is HttpException && error.code() in listOf(404, 410)) || error is JsonDataException
+                if (isBrokenConference) Timber.w(error, "Skipping conference $acronym")
+                isBrokenConference
+            }
+
+    private fun saveEvents(acronym: String, conference: ConferenceRemote) {
+        eventDao.insertAll(conference.events?.mapNotNull { it?.toEntity(acronym) } ?: listOf())
+        conferenceUpdateDao.insert(ConferenceUpdate(acronym, LocalDate.now()))
+    }
+
+    private fun conferenceResource(): Flowable<Resource<List<ConferenceEntity>>> = object
         : NetworkBoundResource<List<ConferenceEntity>, List<ConferenceRemote>>() {
 
         override fun fetchLocal(): Flowable<List<ConferenceEntity>> = conferenceDao.getConferences()
@@ -61,7 +123,7 @@ class ConferenceRepository @Inject constructor(
         }
 
         override fun isStale(localResource: Resource<List<ConferenceEntity>>) = when (localResource) {
-            is Resource.Success -> localResource.data.isEmpty() || forceUpdate
+            is Resource.Success -> localResource.data.isEmpty()
             is Resource.Loading -> false
             is Resource.Error -> true
         }
@@ -74,18 +136,18 @@ class ConferenceRepository @Inject constructor(
 
     }.resource
 
-    private fun conferenceWithEventsResource(acronym: String, forceUpdate: Boolean): Flowable<Resource<ConferenceWithEvents>> = object
+    private fun conferenceWithEventsResource(acronym: String): Flowable<Resource<ConferenceWithEvents>> = object
         : NetworkBoundResource<ConferenceWithEvents, ConferenceRemote>() {
 
         override fun fetchLocal(): Flowable<ConferenceWithEvents> = conferenceDao.getConferenceWithEventsByAcronym(acronym)
 
-        override fun saveLocal(data: ConferenceWithEvents) =
-                data.let { (_, events) ->
-                    eventDao.insertAll(events)
-                }
+        override fun saveLocal(data: ConferenceWithEvents) {
+            eventDao.insertAll(data.events)
+            conferenceUpdateDao.insert(ConferenceUpdate(acronym, LocalDate.now()))
+        }
 
         override fun isStale(localResource: Resource<ConferenceWithEvents>) = when (localResource) {
-            is Resource.Success -> localResource.data.events.isEmpty() || forceUpdate
+            is Resource.Success -> localResource.data.events.isEmpty()
             is Resource.Loading -> false
             is Resource.Error -> true
         }
@@ -102,9 +164,4 @@ class ConferenceRepository @Inject constructor(
                 } ?: throw IllegalArgumentException("Could not parse ConferenceRemote to ConferenceEntity")
 
     }.resource
-
-    private companion object {
-        // there are hundreds of conferences, requesting all of them at once gets us rejected by the server
-        const val MAX_PARALLEL_UPDATES = 4
-    }
 }

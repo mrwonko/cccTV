@@ -7,6 +7,7 @@ import de.stefanmedack.ccctv.model.ConferenceGroup
 import de.stefanmedack.ccctv.ui.about.AboutFragment
 import de.stefanmedack.ccctv.ui.main.conferences.ConferencesFragment
 import de.stefanmedack.ccctv.ui.main.home.HomeFragment
+import de.stefanmedack.ccctv.ui.main.refresh.RefreshFragment
 import de.stefanmedack.ccctv.ui.main.streaming.LiveStreamingFragment
 import de.stefanmedack.ccctv.util.CONFERENCE_GROUP_TRANSLATIONS
 
@@ -15,6 +16,7 @@ class MainFragmentFactory : BrowseSupportFragment.FragmentFactory<Fragment>() {
         return when ((rowObj as Row).headerItem.id) {
             KEY_ABOUT_PAGE -> AboutFragment()
             KEY_STREAMING_PAGE -> LiveStreamingFragment.create(rowObj.headerItem.name)
+            KEY_REFRESH_PAGE -> RefreshFragment()
             KEY_HOME_PAGE -> HomeFragment()
             else -> ConferencesFragment.create(CONFERENCE_GROUP_TRANSLATIONS // reverse lookup of ConferenceGroup by StringResourceId
                     .filterValues { it == rowObj.id.toInt() }
@@ -32,5 +34,6 @@ class MainFragmentFactory : BrowseSupportFragment.FragmentFactory<Fragment>() {
         const val KEY_LIBRARY_PAGE = 6L
         const val KEY_ABOUT_SECTION = 7L
         const val KEY_ABOUT_PAGE = 8L
+        const val KEY_REFRESH_PAGE = 9L
     }
 }

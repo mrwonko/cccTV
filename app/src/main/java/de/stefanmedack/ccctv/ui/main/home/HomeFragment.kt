@@ -11,7 +11,7 @@ import android.view.ViewGroup
 import android.widget.FrameLayout
 import dagger.android.support.AndroidSupportInjection
 import de.stefanmedack.ccctv.R
-import de.stefanmedack.ccctv.model.Resource
+import de.stefanmedack.ccctv.model.UpdateState
 import de.stefanmedack.ccctv.persistence.entities.Event
 import de.stefanmedack.ccctv.ui.base.LoadingStateView
 import de.stefanmedack.ccctv.ui.cards.EventCardPresenter
@@ -108,15 +108,15 @@ class HomeFragment : RowsSupportFragment() {
         }
     }
 
-    // content is updated in the background, so its state only matters as long as there is nothing else to show
-    private fun renderLoadingState(data: HomeUiModel, updateState: Resource<Unit>) {
-        val isContentVisible = !data.isEmpty || updateState is Resource.Success
-        // an empty list would otherwise take the focus away from the retry button
-        verticalGridView.visibility = if (isContentVisible) View.VISIBLE else View.INVISIBLE
+    // the state of an update only matters as long as there is nothing else to show
+    private fun renderLoadingState(data: HomeUiModel, updateState: UpdateState) {
+        // an empty list would otherwise take the focus away from the button
+        verticalGridView.visibility = if (data.isEmpty) View.INVISIBLE else View.VISIBLE
         when {
-            isContentVisible -> loadingState.hide()
-            updateState is Resource.Error -> loadingState.showError(updateState.cause, onRetry = viewModel.inputs::retryUpdate)
-            else -> loadingState.showLoading()
+            !data.isEmpty -> loadingState.hide()
+            updateState is UpdateState.Running -> loadingState.showLoading(updateState)
+            updateState is UpdateState.Failed -> loadingState.showError(updateState.cause, onRetry = viewModel.inputs::startUpdate)
+            else -> loadingState.showAction(R.string.home_empty, R.string.action_load_videos, onClick = viewModel.inputs::startUpdate)
         }
     }
 

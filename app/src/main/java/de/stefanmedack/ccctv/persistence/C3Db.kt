@@ -5,10 +5,12 @@ import android.arch.persistence.room.RoomDatabase
 import android.arch.persistence.room.TypeConverters
 import de.stefanmedack.ccctv.persistence.daos.BookmarkDao
 import de.stefanmedack.ccctv.persistence.daos.ConferenceDao
+import de.stefanmedack.ccctv.persistence.daos.ConferenceUpdateDao
 import de.stefanmedack.ccctv.persistence.daos.EventDao
 import de.stefanmedack.ccctv.persistence.daos.PlayPositionDao
 import de.stefanmedack.ccctv.persistence.entities.Bookmark
 import de.stefanmedack.ccctv.persistence.entities.Conference
+import de.stefanmedack.ccctv.persistence.entities.ConferenceUpdate
 import de.stefanmedack.ccctv.persistence.entities.Event
 import de.stefanmedack.ccctv.persistence.entities.PlayPosition
 
@@ -16,15 +18,17 @@ import de.stefanmedack.ccctv.persistence.entities.PlayPosition
         entities = [
             Bookmark::class,
             Conference::class,
+            ConferenceUpdate::class,
             Event::class,
             PlayPosition::class
         ],
-        version = 5)
+        version = 6)
 @TypeConverters(C3TypeConverters::class)
 abstract class C3Db : RoomDatabase() {
 
     abstract fun bookmarkDao(): BookmarkDao
     abstract fun conferenceDao(): ConferenceDao
+    abstract fun conferenceUpdateDao(): ConferenceUpdateDao
     abstract fun eventDao(): EventDao
     abstract fun playPositionDao(): PlayPositionDao
 

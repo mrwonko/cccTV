@@ -2,54 +2,65 @@ package de.stefanmedack.ccctv.ui.base
 
 import android.content.Context
 import android.graphics.Color
+import android.support.annotation.StringRes
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.TextView
 import de.stefanmedack.ccctv.R
+import de.stefanmedack.ccctv.model.UpdateState
 import de.stefanmedack.ccctv.util.errorDetails
 import de.stefanmedack.ccctv.util.errorMessageRes
 
 /**
- * Shows a loading indicator or an error message with a retry button on top of a screen.
+ * Shows a loading indicator or a message with a button, usually an error with the option to retry, on top of a screen.
  */
 class LoadingStateView(context: Context) : FrameLayout(context) {
 
     private val progress: View
-    private val error: View
+    private val progressText: TextView
+    private val content: View
     private val message: TextView
     private val details: TextView
-    private val retry: View
+    private val action: Button
 
     /** Darkens the screen behind an error, for screens which already show content */
     var dimBehindError = false
 
-    /** Disable this if the user might be typing while an error appears */
+    /** Disable this if the user might be typing or using a menu while an error appears */
     var focusRetryOnError = true
 
     init {
         View.inflate(context, R.layout.loading_state, this)
         progress = findViewById(R.id.loading_state_progress)
-        error = findViewById(R.id.loading_state_error)
+        progressText = findViewById(R.id.loading_state_progress_text)
+        content = findViewById(R.id.loading_state_content)
         message = findViewById(R.id.loading_state_message)
         details = findViewById(R.id.loading_state_details)
-        retry = findViewById(R.id.loading_state_retry)
+        action = findViewById(R.id.loading_state_action)
         visibility = View.GONE
     }
 
-    fun showLoading() {
-        show(isError = false)
+    fun showLoading(update: UpdateState.Running? = null) {
+        progressText.setTextOrHide(update?.takeIf { it.total > 0 }?.let {
+            context.getString(R.string.refresh_progress, minOf(it.done + 1, it.total), it.total)
+        })
+        show(progress)
     }
 
     fun showError(cause: Throwable?, onRetry: () -> Unit) {
-        message.setText(errorMessageRes(cause))
-        details.text = errorDetails(cause)
-        details.visibility = if (details.text.isEmpty()) View.GONE else View.VISIBLE
-        retry.setOnClickListener { onRetry() }
-        show(isError = true)
-        if (focusRetryOnError) {
-            retry.requestFocus()
+        showContent(errorMessageRes(cause), errorDetails(cause), R.string.action_retry, onRetry)
+        if (dimBehindError) {
+            setBackgroundColor(DIM_COLOR)
         }
+        if (focusRetryOnError) {
+            action.requestFocus()
+        }
+    }
+
+    fun showAction(@StringRes messageRes: Int, @StringRes actionRes: Int, onClick: () -> Unit) {
+        showContent(messageRes, null, actionRes, onClick)
     }
 
     fun hide() {
@@ -60,11 +71,23 @@ class LoadingStateView(context: Context) : FrameLayout(context) {
         }
     }
 
-    private fun show(isError: Boolean) {
-        progress.visibility = if (isError) View.GONE else View.VISIBLE
-        error.visibility = if (isError) View.VISIBLE else View.GONE
-        setBackgroundColor(if (isError && dimBehindError) DIM_COLOR else Color.TRANSPARENT)
+    private fun showContent(@StringRes messageRes: Int, detailText: String?, @StringRes actionRes: Int, onClick: () -> Unit) {
+        message.setText(messageRes)
+        details.setTextOrHide(detailText)
+        action.setText(actionRes)
+        action.setOnClickListener { onClick() }
+        show(content)
+    }
+
+    private fun show(visibleChild: View) {
+        listOf(progress, content).forEach { it.visibility = if (it == visibleChild) View.VISIBLE else View.GONE }
+        setBackgroundColor(Color.TRANSPARENT)
         visibility = View.VISIBLE
+    }
+
+    private fun TextView.setTextOrHide(newText: String?) {
+        text = newText
+        visibility = if (newText.isNullOrEmpty()) View.GONE else View.VISIBLE
     }
 
     companion object {

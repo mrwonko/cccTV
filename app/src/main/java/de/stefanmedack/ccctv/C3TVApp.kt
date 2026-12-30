@@ -2,7 +2,6 @@ package de.stefanmedack.ccctv
 
 import dagger.android.DaggerApplication
 import de.stefanmedack.ccctv.di.DaggerAppComponent
-import de.stefanmedack.ccctv.service.ContentUpdateService
 import io.reactivex.exceptions.UndeliverableException
 import io.reactivex.plugins.RxJavaPlugins
 import retrofit2.HttpException
@@ -24,8 +23,6 @@ class C3TVApp : DaggerApplication() {
         }
 
         ignoreUndeliverableNetworkErrors()
-
-        ContentUpdateService.schedulePeriodicContentUpdates(this)
     }
 
     // When parallel requests fail, only the first error reaches the subscriber. RxJava would crash the app for all following ones.

@@ -20,6 +20,7 @@ import de.stefanmedack.ccctv.ui.main.MainFragmentFactory.Companion.KEY_ABOUT_PAG
 import de.stefanmedack.ccctv.ui.main.MainFragmentFactory.Companion.KEY_ABOUT_SECTION
 import de.stefanmedack.ccctv.ui.main.MainFragmentFactory.Companion.KEY_LIBRARY_SECTION
 import de.stefanmedack.ccctv.ui.main.MainFragmentFactory.Companion.KEY_LIBRARY_PAGE
+import de.stefanmedack.ccctv.ui.main.MainFragmentFactory.Companion.KEY_REFRESH_PAGE
 import de.stefanmedack.ccctv.ui.main.MainFragmentFactory.Companion.KEY_STREAMING_PAGE
 import de.stefanmedack.ccctv.ui.main.MainFragmentFactory.Companion.KEY_STREAMING_SECTION
 import de.stefanmedack.ccctv.ui.search.SearchActivity
@@ -102,6 +103,7 @@ class MainFragment : BrowseSupportFragment() {
                     }
                     it += DividerRow()
                     it += SectionRow(HeaderItem(KEY_ABOUT_SECTION, getString(R.string.main_more_header)))
+                    it += PageRow(HeaderItem(KEY_REFRESH_PAGE, getString(R.string.main_refresh)))
                     it += PageRow(HeaderItem(KEY_ABOUT_PAGE, getString(R.string.main_about_app)))
                 }
                 loadingState.hide()

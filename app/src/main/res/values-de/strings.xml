@@ -73,6 +73,15 @@
     <string name="error_not_found">Diesen Inhalt gibt es auf media.ccc.de nicht (mehr).</string>
     <string name="error_generic">Beim Laden ist etwas schiefgelaufen.</string>
 
+    <!-- Refresh -->
+    <string name="main_refresh">Videos aktualisieren</string>
+    <string name="refresh_description">Auf media.ccc.de nach neuen Videos suchen. Es werden nur Konferenzen mit neuen Videos geladen.</string>
+    <string name="refresh_finished">Alle Videos sind auf dem neuesten Stand.</string>
+    <string name="refresh_progress">Lade Konferenz %1$d von %2$d</string>
+    <string name="action_refresh">Aktualisieren</string>
+    <string name="home_empty">Es wurden noch keine Videos geladen. Beim ersten Mal dauert es eine Weile, alle Konferenzen zu laden.</string>
+    <string name="action_load_videos">Videos laden</string>
+
     <string name="implement_me_toast">Uups, under construction. Beim nächsten Mal ist hier aber bestimmt etwas.</string>
 
 </resources>

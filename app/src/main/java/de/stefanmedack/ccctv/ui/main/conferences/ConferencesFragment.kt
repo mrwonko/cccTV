@@ -20,7 +20,6 @@ import de.stefanmedack.ccctv.persistence.entities.Conference
 import de.stefanmedack.ccctv.ui.cards.ConferenceCardPresenter
 import de.stefanmedack.ccctv.ui.events.EventsActivity
 import de.stefanmedack.ccctv.util.CONFERENCE_GROUP
-import de.stefanmedack.ccctv.util.plusAssign
 import io.reactivex.disposables.CompositeDisposable
 import io.reactivex.rxkotlin.subscribeBy
 import javax.inject.Inject
@@ -94,7 +93,7 @@ class ConferencesFragment : VerticalGridSupportFragment(), MainFragmentAdapterPr
         mainFragmentAdapter.fragmentHost.notifyDataReady(mainFragmentAdapter)
 
         when (resource) {
-            is Resource.Success -> (adapter as ArrayObjectAdapter) += resource.data
+            is Resource.Success -> (adapter as ArrayObjectAdapter).setItems(resource.data, null)
             is Resource.Error -> Toast.makeText(activity, resource.msg, Toast.LENGTH_LONG).show()
         }
     }

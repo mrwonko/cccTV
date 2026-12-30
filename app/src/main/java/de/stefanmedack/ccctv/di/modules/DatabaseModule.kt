@@ -6,8 +6,10 @@ import dagger.Module
 import dagger.Provides
 import de.stefanmedack.ccctv.di.Scopes.ApplicationContext
 import de.stefanmedack.ccctv.persistence.C3Db
+import de.stefanmedack.ccctv.persistence.MIGRATION_5_6
 import de.stefanmedack.ccctv.persistence.daos.BookmarkDao
 import de.stefanmedack.ccctv.persistence.daos.ConferenceDao
+import de.stefanmedack.ccctv.persistence.daos.ConferenceUpdateDao
 import de.stefanmedack.ccctv.persistence.daos.EventDao
 import de.stefanmedack.ccctv.persistence.daos.PlayPositionDao
 import javax.inject.Singleton
@@ -19,6 +21,7 @@ class DatabaseModule {
     @Singleton
     fun provideDb(@ApplicationContext context: Context): C3Db = Room
             .databaseBuilder(context, C3Db::class.java, "ccc.db")
+            .addMigrations(MIGRATION_5_6)
             .fallbackToDestructiveMigration()
             // .inMemoryDatabaseBuilder(context, C3Db::class.java)
             .build()
@@ -30,6 +33,10 @@ class DatabaseModule {
     @Provides
     @Singleton
     fun provideConferenceDao(db: C3Db): ConferenceDao = db.conferenceDao()
+
+    @Provides
+    @Singleton
+    fun provideConferenceUpdateDao(db: C3Db): ConferenceUpdateDao = db.conferenceUpdateDao()
 
     @Provides
     @Singleton
