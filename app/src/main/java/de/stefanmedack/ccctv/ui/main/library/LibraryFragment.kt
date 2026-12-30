@@ -13,6 +13,7 @@ import android.support.v17.leanback.widget.VerticalGridPresenter
 import android.view.View
 import dagger.android.support.AndroidSupportInjection
 import de.stefanmedack.ccctv.R
+import de.stefanmedack.ccctv.ui.base.LoadingStateView
 import de.stefanmedack.ccctv.ui.cards.ConferenceCardPresenter
 import de.stefanmedack.ccctv.ui.conferences.ConferencesActivity
 import de.stefanmedack.ccctv.ui.main.library.LibraryViewModel.LibraryGroup
@@ -35,6 +36,8 @@ class LibraryFragment : VerticalGridSupportFragment(), BrowseSupportFragment.Mai
 
     private val disposables = CompositeDisposable()
 
+    private lateinit var loadingState: LoadingStateView
+
     private val mainFragmentAdapter = BrowseSupportFragment.MainFragmentAdapter(this)
 
     override fun getMainFragmentAdapter(): BrowseSupportFragment.MainFragmentAdapter<*> = mainFragmentAdapter
@@ -54,10 +57,30 @@ class LibraryFragment : VerticalGridSupportFragment(), BrowseSupportFragment.Mai
         super.onViewCreated(view, savedInstanceState)
 
         mainFragmentAdapter.fragmentHost.notifyDataReady(mainFragmentAdapter)
+        loadingState = LoadingStateView.attachTo(view).apply { focusRetryOnError = false }
+        loadGroups()
+    }
+
+    private fun loadGroups() {
+        loadingState.showLoading()
         disposables.add(viewModel.groups.subscribeBy(
-                onNext = { (adapter as ArrayObjectAdapter).setItems(it, null) },
-                onError = { Timber.w(it, "Could not load the library") }
+                onNext = {
+                    setGridVisible(true)
+                    loadingState.hide()
+                    (adapter as ArrayObjectAdapter).setItems(it, null)
+                },
+                onError = {
+                    Timber.w(it, "Could not load the library")
+                    setGridVisible(false)
+                    loadingState.showError(it, onRetry = ::loadGroups)
+                }
         ))
+    }
+
+    // the empty grid and the frame around it would otherwise take the focus away from the retry button
+    private fun setGridVisible(isVisible: Boolean) {
+        view?.findViewById<View>(R.id.browse_grid)?.visibility = if (isVisible) View.VISIBLE else View.INVISIBLE
+        view?.findViewById<View>(R.id.grid_frame)?.isFocusable = isVisible
     }
 
     override fun onStart() {

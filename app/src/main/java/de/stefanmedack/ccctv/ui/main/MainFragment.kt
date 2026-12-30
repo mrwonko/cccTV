@@ -15,9 +15,7 @@ import android.view.View
 import android.view.ViewGroup
 import dagger.android.support.AndroidSupportInjection
 import de.stefanmedack.ccctv.R
-import de.stefanmedack.ccctv.model.Resource
 import de.stefanmedack.ccctv.ui.about.AboutFragment
-import de.stefanmedack.ccctv.ui.base.LoadingStateView
 import de.stefanmedack.ccctv.ui.main.MainFragmentFactory.Companion.KEY_ABOUT_PAGE
 import de.stefanmedack.ccctv.ui.main.MainFragmentFactory.Companion.KEY_ABOUT_SECTION
 import de.stefanmedack.ccctv.ui.main.MainFragmentFactory.Companion.KEY_DEVICES_PAGE
@@ -27,6 +25,7 @@ import de.stefanmedack.ccctv.ui.main.MainFragmentFactory.Companion.KEY_STREAMING
 import de.stefanmedack.ccctv.ui.refresh.RefreshActivity
 import de.stefanmedack.ccctv.ui.search.SearchActivity
 import de.stefanmedack.ccctv.util.plusAssign
+import info.metadude.java.library.brockman.models.Offer
 import io.reactivex.disposables.CompositeDisposable
 import io.reactivex.rxkotlin.subscribeBy
 import timber.log.Timber
@@ -43,13 +42,9 @@ class MainFragment : BrowseSupportFragment() {
 
     private val disposables = CompositeDisposable()
 
-    private lateinit var loadingState: LoadingStateView
-
     override fun onCreate(savedInstanceState: Bundle?) {
         AndroidSupportInjection.inject(this)
         super.onCreate(savedInstanceState)
-
-        prepareEntranceTransition()
     }
 
     override fun onInflateTitleView(inflater: LayoutInflater, parent: ViewGroup?, savedInstanceState: Bundle?): View =
@@ -59,7 +54,7 @@ class MainFragment : BrowseSupportFragment() {
         super.onViewCreated(view, savedInstanceState)
 
         setupUi(view.context)
-        loadingState = LoadingStateView.attachTo(view)
+        showMenu()
         bindViewModel()
     }
 
@@ -79,43 +74,34 @@ class MainFragment : BrowseSupportFragment() {
         mainFragmentRegistry.registerFragment(PageRow::class.java, MainFragmentFactory())
     }
 
+    // Does not wait for anything to be loaded, so the menu can be used right away
+    private fun showMenu() {
+        adapter = ArrayObjectAdapter(ListRowPresenter()).also {
+            it += SectionRow(HeaderItem(MainFragmentFactory.KEY_HOME_SECTION, getString(R.string.main_home_header)))
+            it += PageRow(HeaderItem(MainFragmentFactory.KEY_HOME_PAGE, getString(R.string.main_home_header)))
+            it += PageRow(HeaderItem(KEY_LIBRARY_PAGE, getString(R.string.main_library_header)))
+            it += DividerRow()
+            it += SectionRow(HeaderItem(KEY_ABOUT_SECTION, getString(R.string.main_more_header)))
+            it += PageRow(HeaderItem(KEY_DEVICES_PAGE, getString(R.string.main_paired_devices)))
+            it += PageRow(HeaderItem(KEY_ABOUT_PAGE, getString(R.string.main_about_app)))
+        }
+    }
+
     private fun bindViewModel() {
-        loadingState.showLoading()
-        disposables.add(viewModel.data
+        disposables.add(viewModel.liveConferences
                 .subscribeBy(
-                        onNext = ::render,
-                        onError = ::renderError
+                        onNext = ::addLiveConferences,
+                        onError = { Timber.w(it, "Could not load live streams") }
                 ))
     }
 
-    private fun render(mainUiModel: MainViewModel.MainUiModel) {
-        when (mainUiModel.conferenceGroupResource) {
-            is Resource.Success -> {
-                adapter = ArrayObjectAdapter(ListRowPresenter())
-                (adapter as? ArrayObjectAdapter)?.let {
-                    it += SectionRow(HeaderItem(MainFragmentFactory.KEY_HOME_SECTION, getString(R.string.main_home_header)))
-                    it += PageRow(HeaderItem(MainFragmentFactory.KEY_HOME_PAGE, getString(R.string.main_home_header)))
-                    it += PageRow(HeaderItem(KEY_LIBRARY_PAGE, getString(R.string.main_library_header)))
-                    if (mainUiModel.offersResource is Resource.Success && mainUiModel.offersResource.data.isNotEmpty()) {
-                        it += SectionRow(HeaderItem(KEY_STREAMING_SECTION, getString(R.string.main_streams_header)))
-                        it += mainUiModel.offersResource.data.map { PageRow(HeaderItem(KEY_STREAMING_PAGE, it.conference)) }
-                    }
-                    it += DividerRow()
-                    it += SectionRow(HeaderItem(KEY_ABOUT_SECTION, getString(R.string.main_more_header)))
-                    it += PageRow(HeaderItem(KEY_DEVICES_PAGE, getString(R.string.main_paired_devices)))
-                    it += PageRow(HeaderItem(KEY_ABOUT_PAGE, getString(R.string.main_about_app)))
-                }
-                loadingState.hide()
-            }
-            is Resource.Error -> renderError(mainUiModel.conferenceGroupResource.cause)
-        }
-
-        startEntranceTransition()
-    }
-
-    private fun renderError(error: Throwable?) {
-        Timber.w(error, "Could not load conferences")
-        loadingState.showError(error, onRetry = ::bindViewModel)
+    // Added to the existing menu, because replacing it would reset the selection
+    private fun addLiveConferences(conferences: List<Offer>) {
+        if (conferences.isEmpty()) return
+        val menu = adapter as ArrayObjectAdapter
+        val rows = listOf(SectionRow(HeaderItem(KEY_STREAMING_SECTION, getString(R.string.main_streams_header)))) +
+                conferences.map { PageRow(HeaderItem(KEY_STREAMING_PAGE, it.conference)) }
+        menu.addAll((0 until menu.size()).first { menu.get(it) is DividerRow }, rows)
     }
 
     // enable the main menu animation when clicking KEYCODE_DPAD_LEFT or KEYCODE_DPAD_UP on the about page
