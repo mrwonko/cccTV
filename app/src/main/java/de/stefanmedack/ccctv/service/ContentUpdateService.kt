@@ -32,7 +32,7 @@ class ContentUpdateService : DaggerIntentService("ContentUpdateService") {
         fun schedulePeriodicContentUpdates(context: Context) {
             val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
             val scheduleIntent = Intent(context, ContentUpdateService::class.java)
-            val alarmIntent = PendingIntent.getService(context, 0, scheduleIntent, 0)
+            val alarmIntent = PendingIntent.getService(context, 0, scheduleIntent, PendingIntent.FLAG_IMMUTABLE)
 
             // start intent initially
             context.startService(scheduleIntent)
