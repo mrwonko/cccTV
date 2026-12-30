@@ -1,8 +1,10 @@
 package de.stefanmedack.ccctv.ui.detail.playback
 
-import android.app.Instrumentation
+import android.app.Activity
 import android.content.Context
 import android.net.Uri
+import android.os.Handler
+import android.os.Looper
 import android.view.KeyEvent
 import com.google.android.exoplayer2.ExoPlaybackException
 import com.google.android.exoplayer2.Player
@@ -16,7 +18,6 @@ import info.metadude.kotlin.library.c3media.models.Recording
 import io.reactivex.Single
 import io.reactivex.disposables.CompositeDisposable
 import io.reactivex.rxkotlin.subscribeBy
-import timber.log.Timber
 import java.util.*
 
 
@@ -160,15 +161,16 @@ class ExoPlayerAdapter(context: Context) : BaseExoPlayerAdapter(context) {
         }
     }
 
+    // Sent to our own window only, because injecting it into the system crashes whenever another window has the focus
     private fun triggerDpadCenterKeyEvent() {
-        Thread({
-            try {
-                val inst = Instrumentation()
-                inst.sendKeyDownUpSync(KeyEvent.KEYCODE_DPAD_CENTER)
-            } catch (e: InterruptedException) {
-                Timber.w(e, "Could not simulate KEYCODE_ENTER")
+        val activity = context as? Activity ?: return
+        Handler(Looper.getMainLooper()).post {
+            if (!activity.isFinishing) {
+                listOf(KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP).forEach { action ->
+                    activity.dispatchKeyEvent(KeyEvent(action, KeyEvent.KEYCODE_DPAD_CENTER))
+                }
             }
-        }).start()
+        }
     }
 
     // end workaround for seeking

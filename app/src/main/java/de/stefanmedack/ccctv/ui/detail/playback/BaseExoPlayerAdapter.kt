@@ -19,7 +19,7 @@ import com.google.android.exoplayer2.upstream.DefaultHttpDataSourceFactory
 import de.stefanmedack.ccctv.BuildConfig
 import de.stefanmedack.ccctv.R
 
-open class BaseExoPlayerAdapter(private val context: Context) : PlayerAdapter(), Player.EventListener {
+open class BaseExoPlayerAdapter(protected val context: Context) : PlayerAdapter(), Player.EventListener {
 
     val updatePeriod = 16L
 
