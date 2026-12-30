@@ -93,6 +93,7 @@ class DetailViewModel @Inject constructor(
                 }
 
     private fun getRelatedEvents(event: Event): Flowable<List<Event>> = repository.getEvents(event.getRelatedEventGuidsWeighted())
+            .onErrorReturnItem(listOf()) // a video is still worth showing without its related videos
 
     private val wasPlayed: Single<Boolean>
         get() = repository.getPlayedSeconds(eventId).map { it > 0 }

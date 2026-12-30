@@ -32,6 +32,7 @@ import com.bumptech.glide.request.transition.Transition
 import dagger.android.support.AndroidSupportInjection
 import de.stefanmedack.ccctv.R
 import de.stefanmedack.ccctv.persistence.entities.Event
+import de.stefanmedack.ccctv.ui.base.LoadingStateView
 import de.stefanmedack.ccctv.ui.cards.EventCardPresenter
 import de.stefanmedack.ccctv.ui.cards.SpeakerCardPresenter
 import de.stefanmedack.ccctv.ui.detail.playback.ExoPlayerAdapter
@@ -71,6 +72,8 @@ class DetailFragment : DetailsSupportFragment() {
     private lateinit var detailsBackground: DetailsSupportFragmentBackgroundController
     private lateinit var detailsOverview: DetailsOverviewRow
 
+    private lateinit var loadingState: LoadingStateView
+
     private var playerAdapter: ExoPlayerAdapter? = null
 
     private val bookmarkAction by lazy {
@@ -90,22 +93,29 @@ class DetailFragment : DetailsSupportFragment() {
 
         setupUi(view.context)
         setupEventListeners()
-        bindViewModel()
+        loadingState = LoadingStateView.attachTo(view).apply { dimBehindError = true }
+        loadDetails()
+        bindBookmarkState()
     }
 
     override fun onPause() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N || activity?.isInPictureInPictureMode == false) {
-            val currentMillis = playerAdapter?.currentPosition
-            val durationMillis = playerAdapter?.duration
-            if (currentMillis != null && durationMillis != null) {
-                viewModel.inputs.savePlaybackPosition(
-                        playedSeconds = (currentMillis / 1000).toInt(),
-                        totalDurationSeconds = (durationMillis / 1000).toInt()
-                )
-            }
+            savePlaybackPosition()
             detailsBackground.playbackGlue?.pause()
         }
         super.onPause()
+    }
+
+    private fun savePlaybackPosition() {
+        val currentMillis = playerAdapter?.currentPosition ?: return
+        val durationMillis = playerAdapter?.duration ?: return
+        // both are negative while the video is not loaded, saving that would delete a previously saved position
+        if (currentMillis >= 0 && durationMillis > 0) {
+            viewModel.inputs.savePlaybackPosition(
+                    playedSeconds = (currentMillis / 1000).toInt(),
+                    totalDurationSeconds = (durationMillis / 1000).toInt()
+            )
+        }
     }
 
     override fun onDestroy() {
@@ -187,16 +197,35 @@ class DetailFragment : DetailsSupportFragment() {
         }
     }
 
-    private fun bindViewModel() {
-        disposables.addAll(
+    private fun loadDetails() {
+        loadingState.showLoading()
+        disposables.add(
                 viewModel.outputs.detailData.subscribeBy(
-                        onSuccess = ::render,
-                        // TODO proper error handling
-                        onError = { it.printStackTrace() }),
+                        onSuccess = {
+                            loadingState.hide()
+                            render(it)
+                        },
+                        onError = {
+                            Timber.w(it, "Could not load video details")
+                            loadingState.showError(it, onRetry = ::loadDetails)
+                        })
+        )
+    }
+
+    private fun handlePlaybackError(error: Throwable) {
+        Timber.w(error, "Could not play video")
+        savePlaybackPosition()
+        loadingState.showError(error, onRetry = {
+            loadingState.hide()
+            playerAdapter?.retry()
+        })
+    }
+
+    private fun bindBookmarkState() {
+        disposables.add(
                 viewModel.outputs.isBookmarked.subscribeBy(
                         onNext = ::updateBookmarkState,
-                        // TODO proper error handling
-                        onError = { it.printStackTrace() })
+                        onError = { Timber.w(it, "Could not load bookmark state") })
         )
     }
 
@@ -205,6 +234,7 @@ class DetailFragment : DetailsSupportFragment() {
 
         activity?.let { activityContext ->
             playerAdapter = ExoPlayerAdapter(activityContext).also { newAdapter ->
+                newAdapter.playbackErrorListener = ::handlePlaybackError
                 newAdapter.bindRecordings(viewModel.outputs.videoPlaybackData)
 
                 val mediaPlayerGlue = VideoMediaPlayerGlue(activityContext, newAdapter)

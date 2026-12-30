@@ -4,6 +4,7 @@ import android.app.Instrumentation
 import android.content.Context
 import android.net.Uri
 import android.view.KeyEvent
+import com.google.android.exoplayer2.ExoPlaybackException
 import com.google.android.exoplayer2.Player
 import com.google.android.exoplayer2.video.VideoListener
 import de.stefanmedack.ccctv.ui.detail.uiModels.VideoPlaybackUiModel
@@ -29,12 +30,18 @@ class ExoPlayerAdapter(context: Context) : BaseExoPlayerAdapter(context) {
 
     private val disposables = CompositeDisposable()
 
+    private var recordings: Single<VideoPlaybackUiModel>? = null
+
+    /** Called when the video could not be loaded or stopped because of an error, see [retry] */
+    var playbackErrorListener: ((Throwable) -> Unit)? = null
+
     override fun onDetachedFromHost() {
         disposables.clear()
         super.onDetachedFromHost()
     }
 
     fun bindRecordings(recordings: Single<VideoPlaybackUiModel>) {
+        this.recordings = recordings
         disposables.add(recordings.subscribeBy(
                 onSuccess = {
                     event = it.event
@@ -43,19 +50,38 @@ class ExoPlayerAdapter(context: Context) : BaseExoPlayerAdapter(context) {
                     if (it.retainedPlaybackSeconds > 0) {
                         player.seekTo(it.retainedPlaybackSeconds * 1000L)
                     }
-                }
+                },
+                onError = { playbackErrorListener?.invoke(it) }
         ))
+    }
+
+    /** Try again after an error, continuing where the playback has stopped */
+    fun retry() {
+        if (event == null) {
+            recordings?.let { bindRecordings(it) }
+        } else {
+            prepareAtCurrentPosition()
+        }
+    }
+
+    override fun onPlayerError(error: ExoPlaybackException) {
+        super.onPlayerError(error)
+        playbackErrorListener?.invoke(error)
     }
 
     fun changeQuality(isHigh: Boolean) {
         event?.let { event ->
             shouldUseHighQuality = isHigh
             extractBestRecording(event)
-            mediaSourceUri?.let {
-                val currPos = player.currentPosition
-                player.prepare(onCreateMediaSource(it))
-                player.seekTo(currPos)
-            }
+            prepareAtCurrentPosition()
+        }
+    }
+
+    private fun prepareAtCurrentPosition() {
+        mediaSourceUri?.let {
+            val currPos = player.currentPosition
+            player.prepare(onCreateMediaSource(it))
+            player.seekTo(currPos)
         }
     }
 
