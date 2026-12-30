@@ -35,10 +35,10 @@ class ConferenceRepository @Inject constructor(
             .filter { it is Resource.Success }
             .firstOrError()
             .flattenAsFlowable { it.data }
-            .flatMap {
+            .flatMap({
                 conferenceWithEventsResource(acronym = it.acronym, forceUpdate = true)
                         .filter { it is Resource.Success }
-            }
+            }, MAX_PARALLEL_UPDATES)
             .applySchedulers()
             .toList()
 
@@ -93,4 +93,9 @@ class ConferenceRepository @Inject constructor(
                 } ?: throw IllegalArgumentException("Could not parse ConferenceRemote to ConferenceEntity")
 
     }.resource
+
+    private companion object {
+        // there are hundreds of conferences, requesting all of them at once gets us rejected by the server
+        const val MAX_PARALLEL_UPDATES = 4
+    }
 }
