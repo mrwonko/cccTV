@@ -41,7 +41,7 @@ android {
     compileSdkVersion 27
     buildToolsVersion '28.0.2'
     defaultConfig {
-        applicationId "de.stefanmedack.ccctv"
+        applicationId "de.mrwonko.ccctv" // the code stays in the original package, to ease merging upstream changes
         minSdkVersion 21
         targetSdkVersion 34
         versionCode 14
@@ -69,7 +69,6 @@ android {
 
     buildTypes {
         debug {
-            applicationIdSuffix '.debug'
             versionNameSuffix "-TV-D-${getFormattedDate()}"
             debuggable true
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
