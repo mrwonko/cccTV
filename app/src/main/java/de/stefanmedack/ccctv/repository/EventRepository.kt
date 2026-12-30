@@ -1,6 +1,8 @@
 package de.stefanmedack.ccctv.repository
 
 import android.arch.persistence.room.EmptyResultSetException
+import android.database.sqlite.SQLiteException
+import de.stefanmedack.ccctv.persistence.LastOpenedEvent
 import de.stefanmedack.ccctv.persistence.daos.BookmarkDao
 import de.stefanmedack.ccctv.persistence.daos.EventDao
 import de.stefanmedack.ccctv.persistence.daos.PlayPositionDao
@@ -15,9 +17,11 @@ import info.metadude.kotlin.library.c3media.RxC3MediaService
 import io.reactivex.Completable
 import io.reactivex.Flowable
 import io.reactivex.Single
+import io.reactivex.rxkotlin.Flowables
 import io.reactivex.rxkotlin.toFlowable
 import io.reactivex.schedulers.Schedulers
 import org.threeten.bp.OffsetDateTime
+import timber.log.Timber
 import javax.inject.Inject
 import javax.inject.Singleton
 import info.metadude.kotlin.library.c3media.models.Event as EventRemote
@@ -27,7 +31,8 @@ class EventRepository @Inject constructor(
         private val mediaService: RxC3MediaService,
         private val eventDao: EventDao,
         private val bookmarkDao: BookmarkDao,
-        private val playPositionDao: PlayPositionDao
+        private val playPositionDao: PlayPositionDao,
+        private val lastOpenedEvent: LastOpenedEvent
 ) {
     fun getEvent(id: String): Flowable<Event> = eventDao.getEventById(id)
             .onErrorResumeNext(
@@ -39,7 +44,23 @@ class EventRepository @Inject constructor(
     /** The slug is the last part of the link to an event on the website */
     fun getEventBySlug(slug: String): Single<Event> = mediaService.getEvent(slug)
             .subscribeOn(Schedulers.io())
-            .map { it.toEntity(EMPTY_STRING)!! }
+            .map { it.toEntity()!! }
+            .doOnSuccess {
+                try {
+                    eventDao.insert(it)
+                } catch (e: SQLiteException) {
+                    Timber.w(e, "Could not store an event, its conference is probably not known yet")
+                }
+            }
+
+    /** The event is stored if necessary, because it could not be shown or get a play position otherwise */
+    fun markAsOpened(eventId: String): Completable = eventDao.getEventById(eventId)
+            .onErrorResumeNext(mediaService.getEvent(eventId)
+                    .map { it.toEntity()!! }
+                    .doOnSuccess { eventDao.insert(it) })
+            .doOnSuccess { lastOpenedEvent.set(eventId) }
+            .toCompletable()
+            .subscribeOn(Schedulers.io())
 
     fun getEvents(ids: List<String>): Flowable<List<Event>> = ids.toFlowable()
             .flatMap({ getEvent(it) }, MAX_PARALLEL_REQUESTS)
@@ -71,7 +92,11 @@ class EventRepository @Inject constructor(
                 }
             }.applySchedulers()
 
-    fun getPlayedEvents(): Flowable<List<Event>> = playPositionDao.getPlayedEvents()
+    /** The event which was opened last, followed by all other events with a play position */
+    fun getPlayedEvents(): Flowable<List<Event>> = Flowables.combineLatest(
+            lastOpenedEvent.id.switchMap { eventDao.getEvents(listOf(it)) },
+            playPositionDao.getPlayedEvents(),
+            { lastOpened, played -> (lastOpened + played).distinctBy { it.id } })
 
     fun getPlayedSeconds(eventId: String): Single<Int> = playPositionDao.getPlaybackSeconds(eventId)
             .applySchedulers()

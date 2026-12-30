@@ -32,6 +32,7 @@ class DetailViewModel @Inject constructor(
         this.eventId = eventId
 
         disposables.addAll(
+                repository.markAsOpened(eventId).subscribeBy(onError = { Timber.w(it, "Could not remember the opened event") }),
                 doToggleBookmark.subscribeBy(onError = { Timber.w("DetailViewModel - doToggleBookmark - onError $it") }),
                 doSavePlayedSeconds.subscribeBy(onError = { Timber.w("DetailViewModel - doSavePlayedSeconds - onError $it") })
         )

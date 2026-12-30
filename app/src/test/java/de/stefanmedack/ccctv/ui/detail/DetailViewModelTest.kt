@@ -32,6 +32,7 @@ class DetailViewModelTest {
         RxAndroidPlugins.setInitMainThreadSchedulerHandler { _ -> Schedulers.trampoline() }
 
         When calling repository.isBookmarked(any()) itReturns Flowable.just(true)
+        When calling repository.markAsOpened(any()) itReturns Completable.complete()
     }
 
     @Test

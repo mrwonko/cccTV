@@ -5,6 +5,7 @@ import com.nhaarman.mockito_kotlin.verify
 import de.stefanmedack.ccctv.getSingleTestResult
 import de.stefanmedack.ccctv.minimalEvent
 import de.stefanmedack.ccctv.minimalEventEntity
+import de.stefanmedack.ccctv.persistence.LastOpenedEvent
 import de.stefanmedack.ccctv.persistence.daos.BookmarkDao
 import de.stefanmedack.ccctv.persistence.daos.EventDao
 import de.stefanmedack.ccctv.persistence.daos.PlayPositionDao
@@ -42,6 +43,9 @@ class EventRepositoryTest {
 
     @Mock
     private lateinit var playPositionDao: PlayPositionDao
+
+    @Mock
+    private lateinit var lastOpenedEvent: LastOpenedEvent
 
     @InjectMocks
     private lateinit var repository: EventRepository
@@ -158,14 +162,36 @@ class EventRepositoryTest {
         verify(bookmarkDao).delete(any())
     }
 
+    private fun event(id: String) = minimalEventEntity.copy(id = id)
+
     @Test
-    fun `fetch played events from local source`() {
-        When calling playPositionDao.getPlayedEvents() itReturns Flowable.just(listOf(minimalEventEntity))
+    fun `played events start with the last opened one`() {
+        When calling lastOpenedEvent.id itReturns Flowable.just("2")
+        When calling eventDao.getEvents(listOf("2")) itReturns Flowable.just(listOf(event("2")))
+        When calling playPositionDao.getPlayedEvents() itReturns Flowable.just(listOf(event("1"), event("2"), event("3")))
 
-        val result = repository.getPlayedEvents().getSingleTestResult()
+        repository.getPlayedEvents().getSingleTestResult().map { it.id } shouldEqual listOf("2", "1", "3")
+    }
 
-        result.size shouldEqual 1
-        result[0] shouldEqual minimalEventEntity
+    @Test
+    fun `played events do not need a last opened one`() {
+        When calling lastOpenedEvent.id itReturns Flowable.just("")
+        When calling eventDao.getEvents(listOf("")) itReturns Flowable.just(listOf())
+        When calling playPositionDao.getPlayedEvents() itReturns Flowable.just(listOf(event("1")))
+
+        repository.getPlayedEvents().getSingleTestResult().map { it.id } shouldEqual listOf("1")
+    }
+
+    @Test
+    fun `opening an unknown event stores it with its conference`() {
+        val remote = minimalEvent.copy(conferenceUrl = "https://media.ccc.de/public/conferences/40c3")
+        When calling eventDao.getEventById("guid") itReturns Single.error(EmptyResultSetException("unknown"))
+        When calling mediaService.getEvent("guid") itReturns Single.just(remote)
+
+        repository.markAsOpened("guid").blockingAwait()
+
+        verify(eventDao).insert(remote.toEntity("40c3")!!)
+        verify(lastOpenedEvent).set("guid")
     }
 
     @Test

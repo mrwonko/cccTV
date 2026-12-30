@@ -38,7 +38,9 @@ private fun Conference.extractConferenceGroup(): ConferenceGroup {
     return longestSlugPrefixGroup
 }
 
-// TODO conferenceAcronym could be retrieved from conference_url, instead of passing it here
+/** Only for events which were not loaded as part of a conference */
+fun EventRemote.toEntity() = toEntity(conferenceUrl?.substringAfterLast('/') ?: EMPTY_STRING)
+
 fun EventRemote.toEntity(conferenceAcronym: String) = try {
     EventEntity(
             id = guid,

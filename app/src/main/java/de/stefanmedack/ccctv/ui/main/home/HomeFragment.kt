@@ -43,6 +43,10 @@ class HomeFragment : RowsSupportFragment() {
     private val popularHeaderString by lazy { getString(R.string.home_header_popular) }
     private val recentHeaderString by lazy { getString(R.string.home_header_recent) }
 
+    private val rowOrder by lazy {
+        listOf(bookmarkHeaderString, playedHeaderString, trendingHeaderString, popularHeaderString, recentHeaderString)
+    }
+
     // remember all EventListAdapter created by their title, so updating their content is easier
     private val eventAdapterMap = mutableMapOf<String, ArrayObjectAdapter>()
 
@@ -136,7 +140,9 @@ class HomeFragment : RowsSupportFragment() {
 
     private fun ArrayObjectAdapter.createAndAddHorizontalEventListAdapter(headerItemTitle: String): ArrayObjectAdapter {
         val eventListAdapter = ArrayObjectAdapter(EventCardPresenter())
-        add(ListRow(headerItemTitle.hashCode().toLong(), HeaderItem(headerItemTitle), eventListAdapter))
+        // a row can appear later than those below it, for example after watching something for the first time
+        val position = rowOrder.takeWhile { it != headerItemTitle }.count { it in eventAdapterMap }
+        add(position, ListRow(headerItemTitle.hashCode().toLong(), HeaderItem(headerItemTitle), eventListAdapter))
         return eventListAdapter
     }
 
