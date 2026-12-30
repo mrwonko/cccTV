@@ -87,13 +87,18 @@ class HomeFragment : RowsSupportFragment() {
     }
 
     private fun bindViewModel() {
+        loadingState.showLoading()
         disposables.add(Flowables.combineLatest(viewModel.outputs.data, viewModel.outputs.updateState)
                 .subscribeBy(
                         onNext = { (data, updateState) ->
                             render(data)
                             renderLoadingState(data, updateState)
                         },
-                        onError = { Timber.w(it, "Could not load home screen") }
+                        onError = {
+                            Timber.w(it, "Could not load home screen")
+                            verticalGridView.visibility = View.INVISIBLE
+                            loadingState.showError(it, onRetry = ::bindViewModel)
+                        }
                 )
         )
     }
