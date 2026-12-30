@@ -5,5 +5,7 @@ import de.stefanmedack.ccctv.persistence.entities.Event
 data class SearchResultUiModel(
         val searchTerm: String = "",
         val events: List<Event> = listOf(),
-        val showResults: Boolean = true
+        val showResults: Boolean = true,
+        val isLoading: Boolean = false,
+        val error: Throwable? = null
 )

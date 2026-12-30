@@ -15,6 +15,7 @@ import com.jakewharton.rxbinding2.support.v17.leanback.widget.searchQueryChanges
 import dagger.android.support.AndroidSupportInjection
 import de.stefanmedack.ccctv.R
 import de.stefanmedack.ccctv.persistence.entities.Event
+import de.stefanmedack.ccctv.ui.base.LoadingStateView
 import de.stefanmedack.ccctv.ui.cards.EventCardPresenter
 import de.stefanmedack.ccctv.ui.detail.DetailActivity
 import de.stefanmedack.ccctv.ui.search.uiModels.SearchResultUiModel
@@ -38,12 +39,15 @@ class SearchFragment : SearchSupportFragment() {
 
     private val disposables = CompositeDisposable()
 
+    private lateinit var loadingState: LoadingStateView
+
     private val rowsAdapter: ArrayObjectAdapter = ArrayObjectAdapter(ListRowPresenter())
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         AndroidSupportInjection.inject(this)
         super.onViewCreated(view, savedInstanceState)
 
+        loadingState = LoadingStateView.attachTo(view).apply { focusRetryOnError = false }
         setupUi()
         bindViewModel(view)
     }
@@ -91,8 +95,7 @@ class SearchFragment : SearchSupportFragment() {
             disposables.add(viewModel.bindSearch(searchBar.searchQueryChanges())
                     .subscribeBy(
                             onNext = { render(it) },
-                            // TODO proper error handling
-                            onError = { it.printStackTrace() }
+                            onError = { Timber.w(it, "Search stopped working") }
                     )
             )
         }
@@ -105,6 +108,12 @@ class SearchFragment : SearchSupportFragment() {
                     HeaderItem(0, getString(R.string.search_result_header, result.events.size.toString(), result.searchTerm)),
                     ArrayObjectAdapter(EventCardPresenter()).also { it += result.events }
             ))
+
+        when {
+            result.error != null -> loadingState.showError(result.error, onRetry = viewModel::retry)
+            result.isLoading -> loadingState.showLoading()
+            else -> loadingState.hide()
+        }
     }
 
     fun hasResults(): Boolean = rowsAdapter.size() > 0
