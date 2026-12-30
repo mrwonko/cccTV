@@ -11,6 +11,7 @@ import android.support.v17.leanback.app.VideoSupportFragmentGlueHost
 import android.support.v17.leanback.media.PlaybackGlue
 import android.util.Log
 import android.view.View
+import de.stefanmedack.ccctv.ui.base.LoadingStateView
 import de.stefanmedack.ccctv.util.STREAM_URL
 
 class StreamingPlayerFragment : VideoSupportFragment() {
@@ -23,7 +24,15 @@ class StreamingPlayerFragment : VideoSupportFragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        val loadingState = LoadingStateView.attachTo(view).apply { dimBehindError = true }
         val playerAdapter = StreamingPlayerAdapter(view.context)
+        playerAdapter.playbackErrorListener = { error ->
+            Log.w(TAG, "Could not play stream", error)
+            loadingState.showError(error, onRetry = {
+                loadingState.hide()
+                playerAdapter.retry()
+            })
+        }
         playerAdapter.audioStreamType = AudioManager.USE_DEFAULT_STREAM_TYPE
         activity?.let { activityContext ->
             mediaPlayerGlue = StreamingMediaPlayerGlue(activityContext, playerAdapter)

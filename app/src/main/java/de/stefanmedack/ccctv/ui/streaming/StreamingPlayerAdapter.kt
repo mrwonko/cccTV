@@ -45,6 +45,9 @@ class StreamingPlayerAdapter(context: Context) : PlayerAdapter(), Player.EventLi
     @StreamType
     var audioStreamType: Int = 0
 
+    /** Called when the stream could not be loaded or stopped because of an error, see [retry] */
+    var playbackErrorListener: ((Throwable) -> Unit)? = null
+
     init {
         this.context = context
         mPlayer = ExoPlayerFactory.newSimpleInstance(
@@ -222,6 +225,10 @@ class StreamingPlayerAdapter(context: Context) : PlayerAdapter(), Player.EventLi
 
     }
 
+    fun retry() {
+        mMediaSourceUri?.let { mPlayer.prepare(onCreateMediaSource(it)) }
+    }
+
     private fun prepareMediaForPlaying() {
         reset()
 
@@ -289,6 +296,7 @@ class StreamingPlayerAdapter(context: Context) : PlayerAdapter(), Player.EventLi
                 context.getString(R.string.lb_media_player_error,
                         error.type,
                         error.rendererIndex))
+        playbackErrorListener?.invoke(error)
     }
 
     override fun onTracksChanged(trackGroups: TrackGroupArray?, trackSelections: TrackSelectionArray?) {}
