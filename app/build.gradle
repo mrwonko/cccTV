@@ -17,6 +17,7 @@ ext {
     exoplayerVersion = "r2.7.3"
     glideVersion = "4.6.1"
     gsonVersion = "2.8.2"
+    okhttpVersion = "3.12.13"
     playServicesVersion = "11.4.0"
     rxAndroidVersion = "2.0.2"
     rxBindingVersion = "2.1.1"
@@ -140,6 +141,10 @@ dependencies {
     implementation "com.github.stefanmedack.c3media-base:c3media-rx-java-2:api_update_beta1"
     // c3media streaming
     implementation "com.github.johnjohndoe:Brockman:1886e90a92029ceba978e3326202383c63ed8efd"
+
+    // The c3media libraries pull in OkHttp 3.9, whose TLS setup relies on hidden APIs that are blocked when targeting API 29+
+    implementation "com.squareup.okhttp3:okhttp:$okhttpVersion"
+    implementation "com.squareup.okhttp3:logging-interceptor:$okhttpVersion"
 
     // Exo Player (2.7.x was only published to jcenter, which is gone; JitPack still has 2.7.3)
     implementation "com.github.google.ExoPlayer:exoplayer:$exoplayerVersion"
