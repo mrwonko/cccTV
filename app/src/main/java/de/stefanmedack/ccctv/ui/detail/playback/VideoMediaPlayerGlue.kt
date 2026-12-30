@@ -15,7 +15,8 @@ import de.stefanmedack.ccctv.ui.detail.playback.actions.AspectRatioAction
 class VideoMediaPlayerGlue<T : PlayerAdapter>(activity: Activity, playerAdapter: T)
     : PlaybackTransportControlGlue<T>(activity, playerAdapter) {
 
-    // The details screen starts the video as soon as it is loaded, but it should wait for the user
+    // The details screen starts the video as soon as it is loaded, and again after returning from another app or the screensaver.
+    // But it should wait for the user, and stay paused if they paused it.
     private var startedByUser = false
 
     private val pipAction = PlaybackControlsRow.PictureInPictureAction(activity)
@@ -41,18 +42,24 @@ class VideoMediaPlayerGlue<T : PlayerAdapter>(activity: Activity, playerAdapter:
         if (startedByUser) super.play()
     }
 
-    override fun onKey(v: View?, keyCode: Int, event: KeyEvent?): Boolean {
-        startedByUser = true
-        return super.onKey(v, keyCode, event)
-    }
+    override fun onKey(v: View?, keyCode: Int, event: KeyEvent?): Boolean =
+            handleUserInput { super.onKey(v, keyCode, event) }
 
     override fun onActionClicked(action: Action) {
-        startedByUser = true
         if (shouldDispatchAction(action)) {
             dispatchAction(action)
             return
         }
-        super.onActionClicked(action)
+        handleUserInput { super.onActionClicked(action) }
+    }
+
+    private fun <R> handleUserInput(handle: () -> R): R {
+        val wasPlaying = isPlaying
+        val wasStartedByUser = startedByUser
+        startedByUser = true
+        return handle().also {
+            startedByUser = isPlaying || (!wasPlaying && wasStartedByUser)
+        }
     }
 
     private fun shouldDispatchAction(action: Action): Boolean =
