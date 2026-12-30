@@ -5,6 +5,10 @@ import de.stefanmedack.ccctv.model.ConferenceGroup
 import info.metadude.kotlin.library.c3media.models.MimeType
 
 const val CACHE_MAX_SIZE_HTTP = (20 * 1024 * 1024).toLong()
+
+// every client sending many requests at once adds up, so keep this low to not overload media.ccc.de
+const val MAX_PARALLEL_REQUESTS = 2
+
 const val EMPTY_STRING = ""
 
 val SUPPORTED_VIDEO_MIME_TYPE_SORTING = listOf(

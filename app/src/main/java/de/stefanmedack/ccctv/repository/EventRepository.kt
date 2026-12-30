@@ -9,6 +9,7 @@ import de.stefanmedack.ccctv.persistence.entities.Event
 import de.stefanmedack.ccctv.persistence.entities.PlayPosition
 import de.stefanmedack.ccctv.persistence.toEntity
 import de.stefanmedack.ccctv.util.EMPTY_STRING
+import de.stefanmedack.ccctv.util.MAX_PARALLEL_REQUESTS
 import de.stefanmedack.ccctv.util.applySchedulers
 import info.metadude.kotlin.library.c3media.RxC3MediaService
 import io.reactivex.Completable
@@ -35,7 +36,7 @@ class EventRepository @Inject constructor(
             ).toFlowable()
 
     fun getEvents(ids: List<String>): Flowable<List<Event>> = ids.toFlowable()
-            .flatMap { getEvent(it) }
+            .flatMap({ getEvent(it) }, MAX_PARALLEL_REQUESTS)
             .toList()
             .toFlowable()
 
