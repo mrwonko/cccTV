@@ -19,7 +19,11 @@ import android.widget.Toast
 import java.io.IOException
 import java.util.concurrent.Executors
 
-/** Sends a shared link to a TV. Does so without asking if the last used TV is available. */
+/**
+ * Sends a shared link to a TV. Does so without asking if the last used TV is available.
+ *
+ * Without a link, when opened from the launcher, it only pairs with a TV.
+ */
 class SendActivity : Activity() {
 
     private val executor = Executors.newSingleThreadExecutor()
@@ -48,14 +52,12 @@ class SendActivity : Activity() {
         codeInput = findViewById(R.id.code)
         action = findViewById(R.id.action)
 
-        if (intent.action != Intent.ACTION_SEND) {
-            show(getString(R.string.how_to_use), getString(R.string.close), ::finish)
-            return
-        }
-        link = intent.getStringExtra(Intent.EXTRA_TEXT)?.let(::findTalkLink)
-        if (link == null) {
-            show(getString(R.string.no_talk_link), getString(R.string.close), ::finish)
-            return
+        if (intent.action == Intent.ACTION_SEND) {
+            link = intent.getStringExtra(Intent.EXTRA_TEXT)?.let(::findTalkLink)
+            if (link == null) {
+                show(getString(R.string.no_talk_link), getString(R.string.close), ::finish)
+                return
+            }
         }
         tvFinder.start()
         search()
@@ -63,7 +65,7 @@ class SendActivity : Activity() {
 
     override fun onDestroy() {
         handler.removeCallbacksAndMessages(null)
-        if (link != null) tvFinder.stop()
+        tvFinder.stop()
         executor.shutdown()
         super.onDestroy()
     }
@@ -81,24 +83,27 @@ class SendActivity : Activity() {
         tvs = newTvs
         if (!searching) return
 
-        tvs.firstOrNull { it.name == pairedTvs.lastUsed && pairedTvs.token(it.name) != null }?.let { return send(it) }
+        val link = link
+        if (link != null) {
+            tvs.firstOrNull { it.name == pairedTvs.lastUsed && pairedTvs.token(it.name) != null }?.let { return send(it, link) }
+        }
 
         if (tvs.isEmpty()) return showProgress(getString(R.string.searching))
-        showProgress(getString(R.string.choose_tv))
+        showProgress(getString(if (link != null) R.string.choose_tv else R.string.choose_tv_to_pair))
         tvs.forEach { tv ->
             tvButtons.addView(Button(this).apply {
-                text = tv.name
+                text = if (pairedTvs.token(tv.name) == null) tv.name else getString(R.string.already_paired, tv.name)
                 isAllCaps = false
-                setOnClickListener { send(tv) }
+                setOnClickListener { if (link != null) send(tv, link) else startPairing(tv) }
             })
         }
     }
 
-    private fun send(tv: Tv) {
+    private fun send(tv: Tv, link: String) {
         searching = false
         val token = pairedTvs.token(tv.name) ?: return startPairing(tv)
         showProgress(getString(R.string.sending, tv.name))
-        request({ TvClient(tv.host, tv.port).open(link!!, token) }, onRetry = ::search, onError = { error ->
+        request({ TvClient(tv.host, tv.port).open(link, token) }, onRetry = ::search, onError = { error ->
             // the TV has forgotten this phone
             (error.status == 401).also { if (it) startPairing(tv) }
         }) { title ->
@@ -109,7 +114,7 @@ class SendActivity : Activity() {
     }
 
     private fun startPairing(tv: Tv) {
-        pairedTvs.setToken(tv.name, null)
+        searching = false
         showProgress(getString(R.string.pairing, tv.name))
         val phoneName = Settings.Global.getString(contentResolver, Settings.Global.DEVICE_NAME) ?: Build.MODEL
         request({ TvClient(tv.host, tv.port).startPairing(phoneName) }, onRetry = ::search, onError = { error ->
@@ -134,7 +139,8 @@ class SendActivity : Activity() {
         showProgress(getString(R.string.pairing, tv.name))
         request({ TvClient(tv.host, tv.port).confirmPairing(code) }, onRetry = { startPairing(tv) }) { token ->
             pairedTvs.setToken(tv.name, token)
-            send(tv)
+            pairedTvs.lastUsed = tv.name
+            link?.let { send(tv, it) } ?: show(getString(R.string.paired, tv.name), getString(R.string.close), ::finish)
         }
     }
 

@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">An cccTV senden</string>
-    <string name="how_to_use">Öffne cccTV auf dem Fernseher. Teile dann auf diesem Handy einen Vortrag von media.ccc.de und wähle „An cccTV senden“.</string>
     <string name="no_talk_link">Das ist kein Link zu einem Vortrag auf media.ccc.de.</string>
     <string name="searching">Suche den Fernseher…</string>
     <string name="no_tv_found">Noch kein Fernseher gefunden. Öffne cccTV auf dem Fernseher und achte darauf, dass beide Geräte im selben WLAN sind.</string>
@@ -15,4 +14,7 @@
     <string name="retry">Nochmal versuchen</string>
     <string name="close">Schließen</string>
     <string name="not_reachable">Der Fernseher ist nicht erreichbar. Ist cccTV noch offen?\n\n%1$s</string>
+    <string name="choose_tv_to_pair">Mit welchem Fernseher möchtest du koppeln?</string>
+    <string name="already_paired">%1$s (gekoppelt)</string>
+    <string name="paired">Mit %1$s gekoppelt.\n\nUm dort einen Vortrag zu schauen, teile ihn auf diesem Handy von media.ccc.de aus und wähle „An cccTV senden“. cccTV muss auf dem Fernseher geöffnet sein.</string>
 </resources>
