@@ -36,6 +36,7 @@ import de.stefanmedack.ccctv.ui.base.LoadingStateView
 import de.stefanmedack.ccctv.ui.cards.EventCardPresenter
 import de.stefanmedack.ccctv.ui.cards.SpeakerCardPresenter
 import de.stefanmedack.ccctv.ui.detail.playback.ExoPlayerAdapter
+import de.stefanmedack.ccctv.ui.detail.playback.KeepScreenOnWhilePlaying
 import de.stefanmedack.ccctv.ui.detail.playback.VideoMediaPlayerGlue
 import de.stefanmedack.ccctv.ui.detail.uiModels.DetailUiModel
 import de.stefanmedack.ccctv.ui.detail.uiModels.SpeakerUiModel
@@ -248,6 +249,7 @@ class DetailFragment : DetailsSupportFragment() {
         activity?.let { activityContext ->
             playerAdapter = ExoPlayerAdapter(activityContext).also { newAdapter ->
                 newAdapter.playbackErrorListener = ::handlePlaybackError
+                newAdapter.player.addListener(KeepScreenOnWhilePlaying(activityContext.window))
                 newAdapter.bindRecordings(viewModel.outputs.videoPlaybackData)
 
                 val mediaPlayerGlue = VideoMediaPlayerGlue(activityContext, newAdapter)

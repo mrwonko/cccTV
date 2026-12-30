@@ -12,6 +12,7 @@ import android.support.v17.leanback.media.PlaybackGlue
 import android.util.Log
 import android.view.View
 import de.stefanmedack.ccctv.ui.base.LoadingStateView
+import de.stefanmedack.ccctv.ui.detail.playback.KeepScreenOnWhilePlaying
 import de.stefanmedack.ccctv.util.STREAM_URL
 
 class StreamingPlayerFragment : VideoSupportFragment() {
@@ -35,6 +36,7 @@ class StreamingPlayerFragment : VideoSupportFragment() {
         }
         playerAdapter.audioStreamType = AudioManager.USE_DEFAULT_STREAM_TYPE
         activity?.let { activityContext ->
+            playerAdapter.mPlayer.addListener(KeepScreenOnWhilePlaying(activityContext.window))
             mediaPlayerGlue = StreamingMediaPlayerGlue(activityContext, playerAdapter)
             mediaPlayerGlue.host = glueHost
             val audioManager = activityContext.getSystemService(Context.AUDIO_SERVICE) as AudioManager

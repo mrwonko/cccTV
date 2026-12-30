@@ -3,7 +3,6 @@ package de.stefanmedack.ccctv.ui.streaming
 import android.content.Intent
 import android.os.Bundle
 import android.support.v4.app.FragmentActivity
-import android.view.WindowManager
 import androidx.core.os.bundleOf
 import de.stefanmedack.ccctv.R
 import de.stefanmedack.ccctv.util.STREAM_URL
@@ -16,9 +15,6 @@ class StreamingPlayerActivity : FragmentActivity() {
     public override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_video_example)
-
-        // prevent stand-by while playing videos
-        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
 
         val fragment = StreamingPlayerFragment().apply {
             arguments = bundleOf(STREAM_URL to intent.getStringExtra(STREAM_URL))
