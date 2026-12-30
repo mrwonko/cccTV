@@ -1,7 +1,7 @@
 # Opening talks from other devices
 
 While cccTV is visible on the TV, paired devices in the same network can tell it to open a talk.
-The app "Send to cccTV" for phones uses this. Nothing listens while cccTV is closed or in the background.
+The app ["Send to cccTV"](../send-to-ccctv/README.md) for phones uses this. Nothing listens while cccTV is closed or in the background.
 
 ## Finding the TV
 

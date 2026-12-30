@@ -13,6 +13,10 @@ In case Gradle can not find this dependency, check out the sources and deploy th
 
 The Logo ["Voctocat"][voctocat] is kindly provided by [Blinry][blinry] under CC BY-NC-SA 4.0 License.
 
+## Sending talks from a phone
+
+The Android app ["Send to cccTV"](send-to-ccctv/README.md) in the folder `send-to-ccctv` opens shared links to talks on the TV.
+
 ## Screenshots
 
 <img src="https://lh3.googleusercontent.com/VWveX4oHmYityFLHKI3Dsogmt4bEbSYthDWv-8sbgSWZDB452HhEmfni1Sczey-33w=h900-rw" alt="Screenshot #1"
