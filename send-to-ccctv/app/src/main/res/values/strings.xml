@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Send to cccTV</string>
+    <string name="how_to_use">Open cccTV on your TV. Then share a talk from media.ccc.de on this phone and choose “Send to cccTV”.</string>
+    <string name="no_talk_link">This is not a link to a talk on media.ccc.de.</string>
+    <string name="searching">Searching for your TV…</string>
+    <string name="no_tv_found">No TV found yet. Open cccTV on the TV and make sure that both devices are in the same Wi-Fi.</string>
+    <string name="choose_tv">Where do you want to watch?</string>
+    <string name="sending">Sending to %1$s…</string>
+    <string name="sent">“%1$s” is open on %2$s</string>
+    <string name="pairing">Pairing with %1$s…</string>
+    <string name="enter_code">Enter the code which %1$s is showing:</string>
+    <string name="code_hint">Code</string>
+    <string name="pair">Pair</string>
+    <string name="retry">Try again</string>
+    <string name="close">Close</string>
+    <string name="not_reachable">Could not reach the TV. Is cccTV still open?\n\n%1$s</string>
+</resources>
