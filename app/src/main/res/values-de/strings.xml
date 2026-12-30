@@ -83,6 +83,11 @@
     <string name="home_empty">Es wurden noch keine Videos geladen. Beim ersten Mal dauert es eine Weile, alle Konferenzen zu laden.</string>
     <string name="action_load_videos">Videos laden</string>
 
+    <!-- Pairing -->
+    <string name="pairing_title">Mit %1$s koppeln?</string>
+    <string name="pairing_message">Gib diesen Code auf dem anderen Gerät ein, damit es Vorträge auf diesem Fernseher öffnen kann:</string>
+    <string name="pairing_cancel">Abbrechen</string>
+
     <string name="implement_me_toast">Uups, under construction. Beim nächsten Mal ist hier aber bestimmt etwas.</string>
 
 </resources>

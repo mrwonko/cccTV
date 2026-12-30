@@ -2,14 +2,19 @@ package de.stefanmedack.ccctv
 
 import dagger.android.DaggerApplication
 import de.stefanmedack.ccctv.di.DaggerAppComponent
+import de.stefanmedack.ccctv.link.LinkReceiver
 import io.reactivex.exceptions.UndeliverableException
 import io.reactivex.plugins.RxJavaPlugins
 import retrofit2.HttpException
 import timber.log.Timber
 import timber.log.Timber.DebugTree
 import java.io.IOException
+import javax.inject.Inject
 
 class C3TVApp : DaggerApplication() {
+
+    @Inject
+    lateinit var linkReceiver: LinkReceiver
 
     override fun applicationInjector() = DaggerAppComponent.builder()
             .application(this)
@@ -23,6 +28,8 @@ class C3TVApp : DaggerApplication() {
         }
 
         ignoreUndeliverableNetworkErrors()
+
+        registerActivityLifecycleCallbacks(linkReceiver)
     }
 
     // When parallel requests fail, only the first error reaches the subscriber. RxJava would crash the app for all following ones.

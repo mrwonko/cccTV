@@ -83,6 +83,11 @@
     <string name="home_empty">No videos have been loaded yet. Loading all conferences for the first time takes a while.</string>
     <string name="action_load_videos">Load videos</string>
 
+    <!-- Pairing -->
+    <string name="pairing_title">Pair with %1$s?</string>
+    <string name="pairing_message">Enter this code on the other device to let it open talks on this TV:</string>
+    <string name="pairing_cancel">Cancel</string>
+
     <string name="implement_me_toast">Uups, this feature is still missing - check back later</string>
 
 </resources>

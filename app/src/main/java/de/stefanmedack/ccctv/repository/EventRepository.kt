@@ -16,6 +16,7 @@ import io.reactivex.Completable
 import io.reactivex.Flowable
 import io.reactivex.Single
 import io.reactivex.rxkotlin.toFlowable
+import io.reactivex.schedulers.Schedulers
 import org.threeten.bp.OffsetDateTime
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -34,6 +35,11 @@ class EventRepository @Inject constructor(
                             .applySchedulers()
                             .map { it.toEntity(EMPTY_STRING)!! }
             ).toFlowable()
+
+    /** The slug is the last part of the link to an event on the website */
+    fun getEventBySlug(slug: String): Single<Event> = mediaService.getEvent(slug)
+            .subscribeOn(Schedulers.io())
+            .map { it.toEntity(EMPTY_STRING)!! }
 
     fun getEvents(ids: List<String>): Flowable<List<Event>> = ids.toFlowable()
             .flatMap({ getEvent(it) }, MAX_PARALLEL_REQUESTS)
