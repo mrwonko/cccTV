@@ -16,7 +16,6 @@ import android.support.v17.leanback.widget.OnItemViewClickedListener
 import android.support.v17.leanback.widget.VerticalGridPresenter
 import android.util.DisplayMetrics
 import android.view.View
-import android.widget.Toast
 import androidx.core.os.bundleOf
 import com.bumptech.glide.Glide
 import com.bumptech.glide.request.RequestOptions
@@ -26,6 +25,7 @@ import dagger.android.support.AndroidSupportInjection
 import de.stefanmedack.ccctv.R
 import de.stefanmedack.ccctv.model.Resource
 import de.stefanmedack.ccctv.persistence.entities.Event
+import de.stefanmedack.ccctv.ui.base.LoadingStateView
 import de.stefanmedack.ccctv.ui.cards.EventCardPresenter
 import de.stefanmedack.ccctv.ui.detail.DetailActivity
 import de.stefanmedack.ccctv.util.CONFERENCE_ACRONYM
@@ -34,6 +34,7 @@ import de.stefanmedack.ccctv.util.EVENTS_VIEW_TITLE
 import de.stefanmedack.ccctv.util.SEARCH_QUERY
 import io.reactivex.disposables.CompositeDisposable
 import io.reactivex.rxkotlin.subscribeBy
+import timber.log.Timber
 import javax.inject.Inject
 
 class EventsFragment : VerticalGridSupportFragment() {
@@ -59,6 +60,7 @@ class EventsFragment : VerticalGridSupportFragment() {
     }
 
     private val disposables = CompositeDisposable()
+    private lateinit var loadingState: LoadingStateView
     private var backgroundManager: BackgroundManager? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -71,6 +73,7 @@ class EventsFragment : VerticalGridSupportFragment() {
         AndroidSupportInjection.inject(this)
         super.onViewCreated(view, savedInstanceState)
 
+        loadingState = LoadingStateView.attachTo(view)
         bindViewModel()
     }
 
@@ -146,21 +149,30 @@ class EventsFragment : VerticalGridSupportFragment() {
     }
 
     private fun bindViewModel() {
+        loadingState.showLoading()
         disposables.add(viewModel.events
                 .subscribeBy(
                         onNext = { render(it) },
-                        onError = { it.printStackTrace() }
+                        onError = ::renderError
                 )
         )
     }
 
     private fun render(resource: Resource<List<Event>>) {
         when (resource) {
-            is Resource.Success -> (adapter as ArrayObjectAdapter).addAll(0, resource.data)
-            is Resource.Error -> Toast.makeText(activity, resource.msg, Toast.LENGTH_LONG).show()
+            is Resource.Success -> {
+                (adapter as ArrayObjectAdapter).addAll(0, resource.data)
+                loadingState.hide()
+            }
+            is Resource.Error -> renderError(resource.cause)
         }
         // TODO why does the entrance transition not work???
         startEntranceTransition()
+    }
+
+    private fun renderError(error: Throwable?) {
+        Timber.w(error, "Could not load events")
+        loadingState.showError(error, onRetry = ::bindViewModel)
     }
 
     companion object {
