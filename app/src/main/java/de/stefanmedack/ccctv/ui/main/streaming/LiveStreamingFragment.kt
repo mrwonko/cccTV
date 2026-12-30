@@ -66,12 +66,18 @@ class LiveStreamingFragment : RowsSupportFragment() {
 
     private fun render(rooms: List<Room>) {
         mainFragmentAdapter.fragmentHost.notifyDataReady(mainFragmentAdapter)
-        (adapter as ArrayObjectAdapter) += rooms.map { createEventRow(it) }
+        (adapter as ArrayObjectAdapter) += rooms
+                .filter { it.playableStreams.isNotEmpty() }
+                .map { createEventRow(it) }
     }
+
+    // some streams are listed without any URL
+    private val Room.playableStreams: List<Stream>
+        get() = streams.filter { it.urls.isNotEmpty() }
 
     private fun createEventRow(room: Room): Row {
         val adapter = ArrayObjectAdapter(StreamCardPresenter(room.thumb))
-        adapter += room.streams
+        adapter += room.playableStreams
 
         val headerItem = HeaderItem(room.display)
         return ListRow(headerItem, adapter)

@@ -13,6 +13,7 @@ import com.google.android.exoplayer2.extractor.DefaultExtractorsFactory
 import com.google.android.exoplayer2.source.ExtractorMediaSource
 import com.google.android.exoplayer2.source.MediaSource
 import com.google.android.exoplayer2.source.TrackGroupArray
+import com.google.android.exoplayer2.source.hls.HlsMediaSource
 import com.google.android.exoplayer2.trackselection.DefaultTrackSelector
 import com.google.android.exoplayer2.trackselection.TrackSelectionArray
 import com.google.android.exoplayer2.upstream.DefaultHttpDataSource
@@ -205,24 +206,13 @@ class StreamingPlayerAdapter(context: Context) : PlayerAdapter(), Player.EventLi
      */
     fun onCreateMediaSource(uri: Uri): MediaSource {
         val userAgent = Util.getUserAgent(context, "StreamingPlayerAdapter")
-        return ExtractorMediaSource(uri,
-                DefaultHttpDataSourceFactory(userAgent, null, DefaultHttpDataSource.DEFAULT_CONNECT_TIMEOUT_MILLIS,
-                        DefaultHttpDataSource.DEFAULT_READ_TIMEOUT_MILLIS, true),
-                DefaultExtractorsFactory(), null, null)
-
-
-        // HLS does not seem to work currently
-        //        return HlsMediaSource(
-        //                uri,
-        //                DefaultHttpDataSourceFactory(
-        //                        userAgent,
-        //                        null,
-        //                        DefaultHttpDataSource.DEFAULT_CONNECT_TIMEOUT_MILLIS,
-        //                        DefaultHttpDataSource.DEFAULT_READ_TIMEOUT_MILLIS,
-        //                        true),
-        //                null,
-        //                null)
-
+        val dataSourceFactory = DefaultHttpDataSourceFactory(userAgent, null, DefaultHttpDataSource.DEFAULT_CONNECT_TIMEOUT_MILLIS,
+                DefaultHttpDataSource.DEFAULT_READ_TIMEOUT_MILLIS, true)
+        return if (Util.inferContentType(uri) == C.TYPE_HLS) {
+            HlsMediaSource.Factory(dataSourceFactory).createMediaSource(uri)
+        } else {
+            ExtractorMediaSource(uri, dataSourceFactory, DefaultExtractorsFactory(), null, null)
+        }
     }
 
     fun retry() {
