@@ -10,6 +10,6 @@ fun <T> Observable<T>.getSingleTestResult(waitUntilCompletion: Boolean = false):
 fun <T> Flowable<T>.getSingleTestResult(waitUntilCompletion: Boolean = false): T =
         this.test().apply { if (waitUntilCompletion) await() }.values()[0]
 
-fun <T> Single<T>.getSingleTestResult(): T =
-        this.test().values()[0]
+fun <T> Single<T>.getSingleTestResult(waitUntilCompletion: Boolean = false): T =
+        this.test().apply { if (waitUntilCompletion) await() }.values()[0]
 

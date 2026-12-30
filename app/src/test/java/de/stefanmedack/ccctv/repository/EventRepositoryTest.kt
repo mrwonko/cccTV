@@ -173,7 +173,7 @@ class EventRepositoryTest {
         val exampleId = "8"
         When calling playPositionDao.getPlaybackSeconds(exampleId) itReturns Single.just(48)
 
-        val results = repository.getPlayedSeconds(exampleId).getSingleTestResult()
+        val results = repository.getPlayedSeconds(exampleId).getSingleTestResult(waitUntilCompletion = true)
 
         results shouldBe 48
     }
@@ -183,7 +183,7 @@ class EventRepositoryTest {
         val exampleId = "8"
         When calling playPositionDao.getPlaybackSeconds(exampleId) itReturns Single.error(EmptyResultSetException("no PPS"))
 
-        val results = repository.getPlayedSeconds(exampleId).getSingleTestResult()
+        val results = repository.getPlayedSeconds(exampleId).getSingleTestResult(waitUntilCompletion = true)
 
         results shouldBe 0
     }

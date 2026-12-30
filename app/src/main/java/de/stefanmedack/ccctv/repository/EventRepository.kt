@@ -68,7 +68,7 @@ class EventRepository @Inject constructor(
     fun getPlayedEvents(): Flowable<List<Event>> = playPositionDao.getPlayedEvents()
 
     fun getPlayedSeconds(eventId: String): Single<Int> = playPositionDao.getPlaybackSeconds(eventId)
-            .applySchedulers() // TODO fix tests when applySchedulers is added
+            .applySchedulers()
             .onErrorReturn { if (it is EmptyResultSetException) 0 else throw it }
 
     fun savePlayedSeconds(eventId: String, seconds: Int): Completable =
