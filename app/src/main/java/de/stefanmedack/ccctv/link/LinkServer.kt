@@ -17,6 +17,10 @@ class LinkServer(port: Int, private val pairing: Pairing, private val listener: 
         fun hidePairingCode()
     }
 
+    init {
+        setServerSocketFactory { NoLookupServerSocket() }
+    }
+
     override fun serve(session: IHTTPSession): Response = try {
         // Browsers always add an origin to these requests. No website should be able to control the TV.
         if (session.headers.containsKey("origin")) throw RequestException(Response.Status.FORBIDDEN, "Not available for websites")
