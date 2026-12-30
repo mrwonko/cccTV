@@ -72,6 +72,8 @@ class LinkReceiver @Inject constructor(
         return event.title
     }
 
+    override fun addToWatchlist(slug: String): String = eventRepository.addToWatchlist(slug).blockingGet().title
+
     override fun showPairingCode(deviceName: String, code: String) {
         mainHandler.post {
             val activity = visibleActivities.lastOrNull()

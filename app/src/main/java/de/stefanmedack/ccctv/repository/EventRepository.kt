@@ -54,6 +54,14 @@ class EventRepository @Inject constructor(
                 }
             }
 
+    /** Also stores the event and its conference if necessary, because the watchlist can only contain known events */
+    fun addToWatchlist(slug: String): Single<Event> = getEventBySlug(slug)
+            .flatMap { conferenceRepository.fetchIfUnknown(it.conferenceAcronym).andThen(Single.just(it)) }
+            .doOnSuccess {
+                eventDao.insert(it)
+                bookmarkDao.insert(Bookmark(it.id))
+            }
+
     /** The event and its conference are stored if necessary, because it could not be shown or get a play position otherwise */
     fun markAsOpened(eventId: String): Completable = eventDao.getEventById(eventId)
             .onErrorResumeNext(mediaService.getEvent(eventId)

@@ -6,13 +6,15 @@ import fi.iki.elonen.NanoHTTPD
 import retrofit2.HttpException
 import timber.log.Timber
 
-/** Lets paired devices in the local network open a talk, see docs/link-api.md */
+/** Lets paired devices in the local network open talks or add them to the watchlist, see docs/link-api.md */
 class LinkServer(port: Int, private val pairing: Pairing, private val listener: Listener) : NanoHTTPD(port) {
 
     /** Called on background threads */
     interface Listener {
         /** Opens the talk with the given slug and returns its title */
         fun openTalk(slug: String): String
+        /** Adds the talk with the given slug to the watchlist and returns its title */
+        fun addToWatchlist(slug: String): String
         fun showPairingCode(deviceName: String, code: String)
         fun hidePairingCode()
     }
@@ -28,7 +30,8 @@ class LinkServer(port: Int, private val pairing: Pairing, private val listener: 
         val handler: (IHTTPSession) -> JsonObject = when (session.uri) {
             "/v1/pair" -> ::startPairing
             "/v1/pair/confirm" -> ::confirmPairing
-            "/v1/open" -> ::open
+            "/v1/open" -> { request -> handleTalk(request, listener::openTalk) }
+            "/v1/watch-later" -> { request -> handleTalk(request, listener::addToWatchlist) }
             else -> throw RequestException(Response.Status.NOT_FOUND, "Unknown path")
         }
         if (session.method != Method.POST) throw RequestException(Response.Status.METHOD_NOT_ALLOWED, "Use POST")
@@ -54,16 +57,17 @@ class LinkServer(port: Int, private val pairing: Pairing, private val listener: 
         return json("token", token ?: throw RequestException(Response.Status.FORBIDDEN, "The code is wrong or not valid anymore"))
     }
 
-    private fun open(session: IHTTPSession): JsonObject {
+    /** @param action gets the slug of the talk and returns its title */
+    private fun handleTalk(session: IHTTPSession, action: (String) -> String): JsonObject {
         val token = session.headers["authorization"]?.removePrefix("Bearer ")
         if (token == null || !pairing.isPaired(token)) throw RequestException(Response.Status.UNAUTHORIZED, "This device is not paired")
 
         val slug = talkSlugFromLink(readString(session, "url"))
                 ?: throw RequestException(Response.Status.BAD_REQUEST, "Not a link to a talk on media.ccc.de")
         return try {
-            json("title", listener.openTalk(slug))
+            json("title", action(slug))
         } catch (e: Exception) {
-            Timber.w(e, "Could not open the received link")
+            Timber.w(e, "Could not handle the received link")
             if (e is HttpException && e.code() == 404) {
                 throw RequestException(Response.Status.NOT_FOUND, "This talk does not exist on media.ccc.de")
             }

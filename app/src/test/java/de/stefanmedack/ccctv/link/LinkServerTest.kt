@@ -17,6 +17,7 @@ import java.io.IOException
 class LinkServerTest {
 
     private val openedSlugs = mutableListOf<String>()
+    private val watchlistSlugs = mutableListOf<String>()
     private var shownCode: String? = null
     private var shownName: String? = null
     private var failure: Exception? = null
@@ -29,6 +30,11 @@ class LinkServerTest {
             failure?.let { throw it }
             openedSlugs.add(slug)
             return "Title with \"quotes\" & ümlauts"
+        }
+
+        override fun addToWatchlist(slug: String): String {
+            watchlistSlugs.add(slug)
+            return "Title"
         }
 
         override fun showPairingCode(deviceName: String, code: String) {
@@ -64,6 +70,16 @@ class LinkServerTest {
     fun `a link to a talk is opened`() {
         send(validBody) shouldEqual (200 to """{"title":"Title with \"quotes\" & ümlauts"}""")
         openedSlugs shouldEqual listOf("some-talk")
+    }
+
+    @Test
+    fun `a talk is added to the watchlist without opening it`() {
+        send(validBody, path = "/v1/watch-later", auth = null).first shouldEqual 401
+        watchlistSlugs shouldEqual listOf<String>()
+
+        send(validBody, path = "/v1/watch-later") shouldEqual (200 to """{"title":"Title"}""")
+        watchlistSlugs shouldEqual listOf("some-talk")
+        openedSlugs shouldEqual listOf<String>()
     }
 
     @Test

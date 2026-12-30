@@ -1,6 +1,6 @@
 # Opening talks from other devices
 
-While cccTV is visible on the TV, paired devices in the same network can tell it to open a talk.
+While cccTV is visible on the TV, paired devices in the same network can tell it to open a talk or to add one to the watchlist.
 The app ["Send to cccTV"](../send-to-ccctv/README.md) for phones uses this. Nothing listens while cccTV is closed or in the background.
 
 ## Finding the TV
@@ -50,9 +50,16 @@ From a computer:
     curl -d '{"code": "<code on the TV>"}' $TV/v1/pair/confirm
     curl -H "Authorization: Bearer <token>" -d '{"url": "https://media.ccc.de/v/40c3-2751-security-nightmares"}' $TV/v1/open
 
+## Adding a talk to the watchlist
+
+    POST /v1/watch-later
+
+Works like `/v1/open`, with the same body and responses, but does not show anything on the TV.
+Status 200 means that the talk is on the watchlist.
+
 ## Security
 
-* Paired devices can open talks from media.ccc.de while cccTV is visible, nothing else. Other links are rejected.
+* Paired devices can open talks from media.ccc.de and add them to the watchlist while cccTV is visible, nothing else. Other links are rejected.
 * Everybody in the network can make the TV show a pairing code, but has to see the TV to use it.
 * The TV only stores hashes of the tokens. Devices can be unpaired under "Paired Devices" in the menu.
 * The connection is not encrypted. Somebody who can read the traffic in the local network could copy a token.

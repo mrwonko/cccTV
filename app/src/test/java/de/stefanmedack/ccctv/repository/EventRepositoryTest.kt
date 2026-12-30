@@ -1,6 +1,7 @@
 package de.stefanmedack.ccctv.repository
 
 import android.arch.persistence.room.EmptyResultSetException
+import com.nhaarman.mockito_kotlin.atLeastOnce
 import com.nhaarman.mockito_kotlin.verify
 import de.stefanmedack.ccctv.getSingleTestResult
 import de.stefanmedack.ccctv.minimalEvent
@@ -20,6 +21,7 @@ import io.reactivex.schedulers.Schedulers
 import org.amshove.kluent.When
 import org.amshove.kluent.any
 import org.amshove.kluent.calling
+import org.amshove.kluent.itAnswers
 import org.amshove.kluent.itReturns
 import org.amshove.kluent.shouldBe
 import org.amshove.kluent.shouldEqual
@@ -164,6 +166,21 @@ class EventRepositoryTest {
         repository.changeBookmarkState(exampleId, shouldBeBookmarked = false).test().await(100, TimeUnit.MILLISECONDS)
 
         verify(bookmarkDao).delete(any())
+    }
+
+    @Test
+    fun `adding an event to the watchlist stores it after its conference`() {
+        val remote = minimalEvent.copy(conferenceUrl = "https://media.ccc.de/public/conferences/40c3")
+        val event = remote.toEntity()!!
+        When calling mediaService.getEvent("slug") itReturns Single.just(remote)
+        val steps = mutableListOf<String>()
+        When calling conferenceRepository.fetchIfUnknown("40c3") itReturns Completable.fromAction { steps.add("conference") }
+        When calling bookmarkDao.insert(any()) itAnswers { steps.add("bookmark"); Unit }
+
+        repository.addToWatchlist("slug").blockingGet() shouldEqual event
+
+        steps shouldEqual listOf("conference", "bookmark")
+        verify(eventDao, atLeastOnce()).insert(event)
     }
 
     private fun event(id: String) = minimalEventEntity.copy(id = id)

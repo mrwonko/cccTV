@@ -85,13 +85,13 @@
 
     <!-- Pairing -->
     <string name="pairing_title">Pair with %1$s?</string>
-    <string name="pairing_message">Enter this code on the other device to let it open talks on this TV:</string>
+    <string name="pairing_message">Enter this code on the other device to let it open talks on this TV and add them to the watchlist:</string>
     <string name="pairing_cancel">Cancel</string>
 
     <string name="main_paired_devices">Paired Devices</string>
-    <string name="paired_devices_explanation">Open talks from your phone: Install the app “Send to cccTV” there, share a link from media.ccc.de and choose “Send to cccTV”, while cccTV is open on this TV. The first time, a code is needed for pairing.</string>
+    <string name="paired_devices_explanation">Open talks from your phone: Install the app “Send to cccTV” there, share a link from media.ccc.de and choose “Send to cccTV” or “Watch later in cccTV”, while cccTV is open on this TV. The first time, a code is needed for pairing.</string>
     <string name="paired_devices_none">No devices are paired.</string>
-    <string name="paired_devices_header">These devices can open talks on this TV:</string>
+    <string name="paired_devices_header">These devices can open talks on this TV and add them to the watchlist:</string>
     <string name="unpair_device">Unpair %1$s</string>
     <string name="unpair_title">Unpair %1$s?</string>
     <string name="unpair_message">The device needs a new code to open talks on this TV again.</string>
