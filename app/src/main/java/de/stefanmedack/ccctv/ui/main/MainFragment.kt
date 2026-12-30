@@ -11,11 +11,11 @@ import android.support.v17.leanback.widget.*
 import android.support.v4.content.ContextCompat
 import android.view.KeyEvent
 import android.view.View
-import android.widget.Toast
 import dagger.android.support.AndroidSupportInjection
 import de.stefanmedack.ccctv.R
 import de.stefanmedack.ccctv.model.Resource
 import de.stefanmedack.ccctv.ui.about.AboutFragment
+import de.stefanmedack.ccctv.ui.base.LoadingStateView
 import de.stefanmedack.ccctv.ui.main.MainFragmentFactory.Companion.KEY_ABOUT_PAGE
 import de.stefanmedack.ccctv.ui.main.MainFragmentFactory.Companion.KEY_ABOUT_SECTION
 import de.stefanmedack.ccctv.ui.main.MainFragmentFactory.Companion.KEY_LIBRARY_SECTION
@@ -27,6 +27,7 @@ import de.stefanmedack.ccctv.util.CONFERENCE_GROUP_TRANSLATIONS
 import de.stefanmedack.ccctv.util.plusAssign
 import io.reactivex.disposables.CompositeDisposable
 import io.reactivex.rxkotlin.subscribeBy
+import timber.log.Timber
 import javax.inject.Inject
 
 class MainFragment : BrowseSupportFragment() {
@@ -40,6 +41,8 @@ class MainFragment : BrowseSupportFragment() {
 
     private val disposables = CompositeDisposable()
 
+    private lateinit var loadingState: LoadingStateView
+
     override fun onCreate(savedInstanceState: Bundle?) {
         AndroidSupportInjection.inject(this)
         super.onCreate(savedInstanceState)
@@ -51,6 +54,7 @@ class MainFragment : BrowseSupportFragment() {
         super.onViewCreated(view, savedInstanceState)
 
         setupUi(view.context)
+        loadingState = LoadingStateView.attachTo(view)
         bindViewModel()
     }
 
@@ -70,10 +74,11 @@ class MainFragment : BrowseSupportFragment() {
     }
 
     private fun bindViewModel() {
+        loadingState.showLoading()
         disposables.add(viewModel.data
                 .subscribeBy(
                         onNext = ::render,
-                        onError = { it.printStackTrace() }
+                        onError = ::renderError
                 ))
     }
 
@@ -99,11 +104,17 @@ class MainFragment : BrowseSupportFragment() {
                     it += SectionRow(HeaderItem(KEY_ABOUT_SECTION, getString(R.string.main_more_header)))
                     it += PageRow(HeaderItem(KEY_ABOUT_PAGE, getString(R.string.main_about_app)))
                 }
+                loadingState.hide()
             }
-            is Resource.Error -> Toast.makeText(activity, mainUiModel.conferenceGroupResource.msg, Toast.LENGTH_LONG).show()
+            is Resource.Error -> renderError(mainUiModel.conferenceGroupResource.cause)
         }
 
         startEntranceTransition()
+    }
+
+    private fun renderError(error: Throwable?) {
+        Timber.w(error, "Could not load conferences")
+        loadingState.showError(error, onRetry = ::bindViewModel)
     }
 
     // enable the main menu animation when clicking KEYCODE_DPAD_LEFT or KEYCODE_DPAD_UP on the about page
