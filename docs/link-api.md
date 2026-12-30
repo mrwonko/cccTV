@@ -54,5 +54,5 @@ From a computer:
 
 * Paired devices can open talks from media.ccc.de while cccTV is visible, nothing else. Other links are rejected.
 * Everybody in the network can make the TV show a pairing code, but has to see the TV to use it.
-* The TV only stores hashes of the tokens. Clearing the data of cccTV unpairs all devices.
+* The TV only stores hashes of the tokens. Devices can be unpaired under "Paired Devices" in the menu.
 * The connection is not encrypted. Somebody who can read the traffic in the local network could copy a token.

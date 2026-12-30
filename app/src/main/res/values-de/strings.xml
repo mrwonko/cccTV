@@ -88,6 +88,16 @@
     <string name="pairing_message">Gib diesen Code auf dem anderen Gerät ein, damit es Vorträge auf diesem Fernseher öffnen kann:</string>
     <string name="pairing_cancel">Abbrechen</string>
 
+    <string name="main_paired_devices">Gekoppelte Geräte</string>
+    <string name="paired_devices_explanation">Öffne Vorträge von deinem Handy aus: Installiere dort die App „An cccTV senden“, teile einen Link von media.ccc.de und wähle „An cccTV senden“, während cccTV auf diesem Fernseher geöffnet ist. Beim ersten Mal wird zum Koppeln ein Code benötigt.</string>
+    <string name="paired_devices_none">Es sind keine Geräte gekoppelt.</string>
+    <string name="paired_devices_header">Diese Geräte können Vorträge auf diesem Fernseher öffnen:</string>
+    <string name="unpair_device">%1$s entkoppeln</string>
+    <string name="unpair_title">%1$s entkoppeln?</string>
+    <string name="unpair_message">Das Gerät benötigt einen neuen Code, um wieder Vorträge auf diesem Fernseher zu öffnen.</string>
+    <string name="unpair_confirm">Entkoppeln</string>
+    <string name="paired_device_unknown">Unbekanntes Gerät</string>
+
     <string name="implement_me_toast">Uups, under construction. Beim nächsten Mal ist hier aber bestimmt etwas.</string>
 
 </resources>

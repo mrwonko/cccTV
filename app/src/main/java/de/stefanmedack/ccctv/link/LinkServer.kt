@@ -39,7 +39,7 @@ class LinkServer(port: Int, private val pairing: Pairing, private val listener: 
     private fun startPairing(session: IHTTPSession): JsonObject {
         val name = readString(session, "name").filterNot { it.isISOControl() }.trim().take(MAX_NAME_LENGTH)
         if (name.isEmpty()) throw RequestException(Response.Status.BAD_REQUEST, "The name is empty")
-        val code = pairing.start() ?: throw RequestException(Response.Status.CONFLICT, "Another device is pairing right now")
+        val code = pairing.start(name) ?: throw RequestException(Response.Status.CONFLICT, "Another device is pairing right now")
         listener.showPairingCode(name, code)
         return JsonObject()
     }

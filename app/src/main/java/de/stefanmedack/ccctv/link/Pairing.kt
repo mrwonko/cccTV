@@ -13,10 +13,10 @@ class Pairing(private val tokenStore: TokenStore, private val currentTimeMs: () 
 
     interface TokenStore {
         fun getHashes(): Set<String>
-        fun addHash(hash: String)
+        fun add(hash: String, deviceName: String)
     }
 
-    private class ActiveCode(val code: String, val expiresAtMs: Long, var attemptsLeft: Int = MAX_ATTEMPTS)
+    private class ActiveCode(val deviceName: String, val code: String, val expiresAtMs: Long, var attemptsLeft: Int = MAX_ATTEMPTS)
 
     private val random = SecureRandom()
     private var activeCode: ActiveCode? = null
@@ -24,10 +24,10 @@ class Pairing(private val tokenStore: TokenStore, private val currentTimeMs: () 
 
     /** Returns the code to show on the TV, or null if another device is pairing right now */
     @Synchronized
-    fun start(): String? {
+    fun start(deviceName: String): String? {
         if (activeCode != null) return null
         val code = "%06d".format(Locale.ROOT, random.nextInt(1000000))
-        activeCode = ActiveCode(code, currentTimeMs() + CODE_LIFETIME_MS)
+        activeCode = ActiveCode(deviceName, code, currentTimeMs() + CODE_LIFETIME_MS)
         return code
     }
 
@@ -49,7 +49,7 @@ class Pairing(private val tokenStore: TokenStore, private val currentTimeMs: () 
         }
         cancel()
         val token = ByteArray(32).also { random.nextBytes(it) }.toHex()
-        tokenStore.addHash(hash(token))
+        tokenStore.add(hash(token), active.deviceName)
         return token
     }
 

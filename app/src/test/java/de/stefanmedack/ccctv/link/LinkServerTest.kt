@@ -22,7 +22,7 @@ class LinkServerTest {
     private var failure: Exception? = null
 
     private val pairing = Pairing(MemoryTokenStore()) { 0 }
-    private val token = pairing.confirm(pairing.start()!!)!!
+    private val token = pairing.confirm(pairing.start("Phone")!!)!!
 
     private val server = LinkServer(0, pairing, object : LinkServer.Listener {
         override fun openTalk(slug: String): String {
