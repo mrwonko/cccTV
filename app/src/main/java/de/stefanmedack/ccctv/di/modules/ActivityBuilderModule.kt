@@ -2,6 +2,8 @@ package de.stefanmedack.ccctv.di.modules
 
 import dagger.Module
 import dagger.android.ContributesAndroidInjector
+import de.stefanmedack.ccctv.ui.conferences.ConferencesActivity
+import de.stefanmedack.ccctv.ui.conferences.ConferencesModule
 import de.stefanmedack.ccctv.ui.detail.DetailActivity
 import de.stefanmedack.ccctv.ui.detail.DetailModule
 import de.stefanmedack.ccctv.ui.events.EventsActivity
@@ -20,6 +22,9 @@ abstract class ActivityBuilderModule {
 
     @ContributesAndroidInjector(modules = [MainModule::class])
     abstract fun contributeMain(): MainActivity
+
+    @ContributesAndroidInjector(modules = [ConferencesModule::class])
+    abstract fun contributeConferences(): ConferencesActivity
 
     @ContributesAndroidInjector(modules = [EventsModule::class])
     abstract fun contributeEvents(): EventsActivity

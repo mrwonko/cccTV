@@ -81,6 +81,11 @@
         </activity>
 
         <activity
+            android:name=".ui.conferences.ConferencesActivity"
+            android:theme="@style/Theme.Leanback.VerticalGrid"
+            />
+
+        <activity
             android:name=".ui.events.EventsActivity"
             android:theme="@style/Theme.Leanback.VerticalGrid"
             />

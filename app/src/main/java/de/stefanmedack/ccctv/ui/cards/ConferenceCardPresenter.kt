@@ -9,6 +9,8 @@ import com.bumptech.glide.Glide
 import com.bumptech.glide.request.RequestOptions
 import de.stefanmedack.ccctv.R
 import de.stefanmedack.ccctv.persistence.entities.Conference
+import de.stefanmedack.ccctv.ui.main.library.LibraryViewModel.LibraryGroup
+import de.stefanmedack.ccctv.util.CONFERENCE_GROUP_TRANSLATIONS
 import kotlin.properties.Delegates
 
 class ConferenceCardPresenter : Presenter() {
@@ -34,21 +36,27 @@ class ConferenceCardPresenter : Presenter() {
     }
 
     override fun onBindViewHolder(viewHolder: Presenter.ViewHolder, item: Any) {
-        if (item is Conference) {
-            val width = viewHolder.view.resources.getDimensionPixelSize(R.dimen.grid_card_width)
-            val height = viewHolder.view.resources.getDimensionPixelSize(R.dimen.grid_card_height)
-            (viewHolder.view as ImageCardView).let {
-                it.titleText = item.title
-                it.contentText = item.acronym
-                Glide.with(viewHolder.view)
-                        .load(item.logoUrl)
-                        .apply(RequestOptions()
-                                .error(R.drawable.voctocat)
-                                .override(width, height)
-                                .centerInside()
-                        )
-                        .into(it.mainImageView)
-            }
+        val (title, logoUrl) = when (item) {
+            is Conference -> item.title to item.logoUrl
+            is LibraryGroup -> viewHolder.view.context.getString(CONFERENCE_GROUP_TRANSLATIONS[item.group] ?: R.string.cg_other) to item.logoUrl
+            else -> return
+        }
+        bind(viewHolder, title, logoUrl)
+    }
+
+    private fun bind(viewHolder: Presenter.ViewHolder, title: String, logoUrl: String?) {
+        val width = viewHolder.view.resources.getDimensionPixelSize(R.dimen.grid_card_width)
+        val height = viewHolder.view.resources.getDimensionPixelSize(R.dimen.grid_card_height)
+        (viewHolder.view as ImageCardView).let {
+            it.titleText = title
+            Glide.with(viewHolder.view)
+                    .load(logoUrl)
+                    .apply(RequestOptions()
+                            .error(R.drawable.voctocat)
+                            .override(width, height)
+                            .centerInside()
+                    )
+                    .into(it.mainImageView)
         }
     }
 

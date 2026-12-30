@@ -7,11 +7,12 @@ import dagger.Module
 import dagger.multibindings.IntoMap
 import de.stefanmedack.ccctv.di.C3ViewModelFactory
 import de.stefanmedack.ccctv.di.Scopes.ViewModelKey
+import de.stefanmedack.ccctv.ui.conferences.ConferencesViewModel
 import de.stefanmedack.ccctv.ui.detail.DetailViewModel
 import de.stefanmedack.ccctv.ui.events.EventsViewModel
 import de.stefanmedack.ccctv.ui.main.MainViewModel
-import de.stefanmedack.ccctv.ui.main.conferences.ConferencesViewModel
 import de.stefanmedack.ccctv.ui.main.home.HomeViewModel
+import de.stefanmedack.ccctv.ui.main.library.LibraryViewModel
 import de.stefanmedack.ccctv.ui.main.streaming.LiveStreamingViewModel
 import de.stefanmedack.ccctv.ui.search.SearchViewModel
 
@@ -27,6 +28,11 @@ abstract class ViewModelModule {
     @IntoMap
     @ViewModelKey(HomeViewModel::class)
     abstract fun bindHomeViewModel(viewModel: HomeViewModel): ViewModel
+
+    @Binds
+    @IntoMap
+    @ViewModelKey(LibraryViewModel::class)
+    abstract fun bindLibraryViewModel(viewModel: LibraryViewModel): ViewModel
 
     @Binds
     @IntoMap

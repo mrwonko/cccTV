@@ -20,13 +20,11 @@ import de.stefanmedack.ccctv.ui.about.AboutFragment
 import de.stefanmedack.ccctv.ui.base.LoadingStateView
 import de.stefanmedack.ccctv.ui.main.MainFragmentFactory.Companion.KEY_ABOUT_PAGE
 import de.stefanmedack.ccctv.ui.main.MainFragmentFactory.Companion.KEY_ABOUT_SECTION
-import de.stefanmedack.ccctv.ui.main.MainFragmentFactory.Companion.KEY_LIBRARY_SECTION
 import de.stefanmedack.ccctv.ui.main.MainFragmentFactory.Companion.KEY_LIBRARY_PAGE
 import de.stefanmedack.ccctv.ui.main.MainFragmentFactory.Companion.KEY_STREAMING_PAGE
 import de.stefanmedack.ccctv.ui.main.MainFragmentFactory.Companion.KEY_STREAMING_SECTION
 import de.stefanmedack.ccctv.ui.refresh.RefreshActivity
 import de.stefanmedack.ccctv.ui.search.SearchActivity
-import de.stefanmedack.ccctv.util.CONFERENCE_GROUP_TRANSLATIONS
 import de.stefanmedack.ccctv.util.plusAssign
 import io.reactivex.disposables.CompositeDisposable
 import io.reactivex.rxkotlin.subscribeBy
@@ -96,16 +94,10 @@ class MainFragment : BrowseSupportFragment() {
                 (adapter as? ArrayObjectAdapter)?.let {
                     it += SectionRow(HeaderItem(MainFragmentFactory.KEY_HOME_SECTION, getString(R.string.main_home_header)))
                     it += PageRow(HeaderItem(MainFragmentFactory.KEY_HOME_PAGE, getString(R.string.main_home_header)))
+                    it += PageRow(HeaderItem(KEY_LIBRARY_PAGE, getString(R.string.main_library_header)))
                     if (mainUiModel.offersResource is Resource.Success && mainUiModel.offersResource.data.isNotEmpty()) {
                         it += SectionRow(HeaderItem(KEY_STREAMING_SECTION, getString(R.string.main_streams_header)))
                         it += mainUiModel.offersResource.data.map { PageRow(HeaderItem(KEY_STREAMING_PAGE, it.conference)) }
-                    }
-                    it += SectionRow(HeaderItem(KEY_LIBRARY_SECTION, getString(R.string.main_library_header)))
-                    it += mainUiModel.conferenceGroupResource.data.map {
-                        PageRow(HeaderItem(
-                                CONFERENCE_GROUP_TRANSLATIONS[it]?.toLong() ?: KEY_LIBRARY_PAGE,
-                                getString(CONFERENCE_GROUP_TRANSLATIONS[it] ?: R.string.cg_other)
-                        ))
                     }
                     it += DividerRow()
                     it += SectionRow(HeaderItem(KEY_ABOUT_SECTION, getString(R.string.main_more_header)))

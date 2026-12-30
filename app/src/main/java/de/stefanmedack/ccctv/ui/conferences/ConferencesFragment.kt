@@ -1,13 +1,10 @@
-package de.stefanmedack.ccctv.ui.main.conferences
+package de.stefanmedack.ccctv.ui.conferences
 
 import android.arch.lifecycle.ViewModelProvider
 import android.arch.lifecycle.ViewModelProviders
 import android.os.Bundle
-import android.support.v17.leanback.app.BrowseSupportFragment
-import android.support.v17.leanback.app.BrowseSupportFragment.MainFragmentAdapterProvider
 import android.support.v17.leanback.app.VerticalGridSupportFragment
 import android.support.v17.leanback.widget.ArrayObjectAdapter
-import android.support.v17.leanback.widget.BrowseFrameLayout
 import android.support.v17.leanback.widget.FocusHighlight
 import android.support.v17.leanback.widget.OnItemViewClickedListener
 import android.support.v17.leanback.widget.VerticalGridPresenter
@@ -22,11 +19,13 @@ import de.stefanmedack.ccctv.persistence.entities.Conference
 import de.stefanmedack.ccctv.ui.cards.ConferenceCardPresenter
 import de.stefanmedack.ccctv.ui.events.EventsActivity
 import de.stefanmedack.ccctv.util.CONFERENCE_GROUP
+import de.stefanmedack.ccctv.util.CONFERENCE_GROUP_TRANSLATIONS
+import de.stefanmedack.ccctv.util.setupSearchButton
 import io.reactivex.disposables.CompositeDisposable
 import io.reactivex.rxkotlin.subscribeBy
 import javax.inject.Inject
 
-class ConferencesFragment : VerticalGridSupportFragment(), MainFragmentAdapterProvider {
+class ConferencesFragment : VerticalGridSupportFragment() {
 
     private val COLUMNS = 4
     private val ZOOM_FACTOR = FocusHighlight.ZOOM_FACTOR_SMALL
@@ -34,19 +33,16 @@ class ConferencesFragment : VerticalGridSupportFragment(), MainFragmentAdapterPr
     @Inject
     lateinit var viewModelFactory: ViewModelProvider.Factory
 
+    private val conferenceGroup: ConferenceGroup
+        get() = arguments?.getSerializable(CONFERENCE_GROUP) as? ConferenceGroup ?: ConferenceGroup.OTHER
+
     private val viewModel: ConferencesViewModel by lazy {
         ViewModelProviders.of(this, viewModelFactory).get(ConferencesViewModel::class.java).apply {
-            init(arguments?.getSerializable(CONFERENCE_GROUP) as? ConferenceGroup ?: ConferenceGroup.OTHER)
+            init(conferenceGroup)
         }
     }
 
     private val disposables = CompositeDisposable()
-
-    private val mainFragmentAdapter = BrowseSupportFragment.MainFragmentAdapter(this)
-
-    override fun getMainFragmentAdapter(): BrowseSupportFragment.MainFragmentAdapter<*> {
-        return mainFragmentAdapter
-    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -58,13 +54,8 @@ class ConferencesFragment : VerticalGridSupportFragment(), MainFragmentAdapterPr
         AndroidSupportInjection.inject(this)
         super.onViewCreated(view, savedInstanceState)
 
+        setupSearchButton(view)
         bindViewModel()
-    }
-
-    override fun onStart() {
-        super.onStart()
-        // The title of this fragment is empty, but would keep the focus from moving up to the title of the MainFragment
-        view?.findViewById<BrowseFrameLayout>(R.id.grid_frame)?.onFocusSearchListener = null
     }
 
     override fun onDestroy() {
@@ -73,6 +64,7 @@ class ConferencesFragment : VerticalGridSupportFragment(), MainFragmentAdapterPr
     }
 
     private fun setupUi() {
+        title = getString(CONFERENCE_GROUP_TRANSLATIONS[conferenceGroup] ?: R.string.cg_other)
         gridPresenter = VerticalGridPresenter(ZOOM_FACTOR).apply {
             numberOfColumns = COLUMNS
         }
@@ -98,8 +90,6 @@ class ConferencesFragment : VerticalGridSupportFragment(), MainFragmentAdapterPr
     }
 
     private fun render(resource: Resource<List<Conference>>) {
-        mainFragmentAdapter.fragmentHost.notifyDataReady(mainFragmentAdapter)
-
         when (resource) {
             is Resource.Success -> (adapter as ArrayObjectAdapter).setItems(resource.data, null)
             is Resource.Error -> Toast.makeText(activity, resource.msg, Toast.LENGTH_LONG).show()

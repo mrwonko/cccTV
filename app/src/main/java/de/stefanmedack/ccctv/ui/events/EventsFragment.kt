@@ -2,7 +2,6 @@ package de.stefanmedack.ccctv.ui.events
 
 import android.arch.lifecycle.ViewModelProvider
 import android.arch.lifecycle.ViewModelProviders
-import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Matrix
@@ -15,10 +14,8 @@ import android.support.v17.leanback.widget.FocusHighlight
 import android.support.v17.leanback.widget.ImageCardView
 import android.support.v17.leanback.widget.OnItemViewClickedListener
 import android.support.v17.leanback.widget.VerticalGridPresenter
-import android.support.v4.content.ContextCompat
 import android.util.DisplayMetrics
 import android.view.View
-import android.view.ViewGroup
 import androidx.core.os.bundleOf
 import com.bumptech.glide.Glide
 import com.bumptech.glide.request.RequestOptions
@@ -31,11 +28,11 @@ import de.stefanmedack.ccctv.persistence.entities.Event
 import de.stefanmedack.ccctv.ui.base.LoadingStateView
 import de.stefanmedack.ccctv.ui.cards.EventCardPresenter
 import de.stefanmedack.ccctv.ui.detail.DetailActivity
-import de.stefanmedack.ccctv.ui.search.SearchActivity
 import de.stefanmedack.ccctv.util.CONFERENCE_ACRONYM
 import de.stefanmedack.ccctv.util.CONFERENCE_LOGO_URL
 import de.stefanmedack.ccctv.util.EVENTS_VIEW_TITLE
 import de.stefanmedack.ccctv.util.SEARCH_QUERY
+import de.stefanmedack.ccctv.util.setupSearchButton
 import io.reactivex.disposables.CompositeDisposable
 import io.reactivex.rxkotlin.subscribeBy
 import timber.log.Timber
@@ -112,15 +109,6 @@ class EventsFragment : VerticalGridSupportFragment() {
         }
 
         prepareEntranceTransition()
-    }
-
-    private fun setupSearchButton(view: View) {
-        setOnSearchClickedListener { activity?.startActivity(Intent(activity, SearchActivity::class.java)) }
-        searchAffordanceColor = ContextCompat.getColor(view.context, R.color.amber_800)
-        // keep long titles from covering the button
-        view.findViewById<View>(R.id.title_text)?.let {
-            (it.layoutParams as ViewGroup.MarginLayoutParams).marginStart = resources.getDimensionPixelSize(R.dimen.title_button_offset)
-        }
     }
 
     private fun prepareBackground() {

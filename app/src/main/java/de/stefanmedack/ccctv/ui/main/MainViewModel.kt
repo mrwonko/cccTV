@@ -38,6 +38,8 @@ class MainViewModel @Inject constructor(
                         is Resource.Error -> Resource.Error(it.msg)
                     }
                 }
+                // rebuilding the menu resets its selection, so do not do that for every change during a refresh
+                .distinctUntilChanged()
 
     private val streams
         get() = streamingRepository.streams
