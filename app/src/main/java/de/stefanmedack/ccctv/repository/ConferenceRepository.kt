@@ -75,6 +75,20 @@ class ConferenceRepository @Inject constructor(
             .doOnComplete { updateStateProcessor.onNext(UpdateState.Finished) }
             .doOnError { updateStateProcessor.onNext(UpdateState.Failed(it)) }
 
+    /** Fetches a conference with all of its events, unless it is stored already */
+    fun fetchIfUnknown(acronym: String): Completable = Completable.defer {
+        if (conferenceDao.countConferences(acronym) > 0) {
+            Completable.complete()
+        } else {
+            mediaService.getConference(acronym)
+                    .doOnSuccess {
+                        conferenceDao.insert(it.toEntity()!!)
+                        saveEvents(acronym, it)
+                    }
+                    .toCompletable()
+        }
+    }.subscribeOn(Schedulers.io())
+
     private fun findOutdated(conferences: List<ConferenceEntity>): List<ConferenceEntity> {
         val fetchDates = conferenceUpdateDao.getAll().associate { it.acronym to it.fetchedOn }
         return conferences

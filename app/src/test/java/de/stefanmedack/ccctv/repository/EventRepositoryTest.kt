@@ -12,6 +12,7 @@ import de.stefanmedack.ccctv.persistence.daos.PlayPositionDao
 import de.stefanmedack.ccctv.persistence.toEntity
 import de.stefanmedack.ccctv.util.EMPTY_STRING
 import info.metadude.kotlin.library.c3media.RxC3MediaService
+import io.reactivex.Completable
 import io.reactivex.Flowable
 import io.reactivex.Single
 import io.reactivex.android.plugins.RxAndroidPlugins
@@ -46,6 +47,9 @@ class EventRepositoryTest {
 
     @Mock
     private lateinit var lastOpenedEvent: LastOpenedEvent
+
+    @Mock
+    private lateinit var conferenceRepository: ConferenceRepository
 
     @InjectMocks
     private lateinit var repository: EventRepository
@@ -188,8 +192,12 @@ class EventRepositoryTest {
         When calling eventDao.getEventById("guid") itReturns Single.error(EmptyResultSetException("unknown"))
         When calling mediaService.getEvent("guid") itReturns Single.just(remote)
 
+        var isConferenceStored = false
+        When calling conferenceRepository.fetchIfUnknown("40c3") itReturns Completable.fromAction { isConferenceStored = true }
+
         repository.markAsOpened("guid").blockingAwait()
 
+        isConferenceStored shouldEqual true
         verify(eventDao).insert(remote.toEntity("40c3")!!)
         verify(lastOpenedEvent).set("guid")
     }

@@ -32,7 +32,8 @@ class EventRepository @Inject constructor(
         private val eventDao: EventDao,
         private val bookmarkDao: BookmarkDao,
         private val playPositionDao: PlayPositionDao,
-        private val lastOpenedEvent: LastOpenedEvent
+        private val lastOpenedEvent: LastOpenedEvent,
+        private val conferenceRepository: ConferenceRepository
 ) {
     fun getEvent(id: String): Flowable<Event> = eventDao.getEventById(id)
             .onErrorResumeNext(
@@ -49,14 +50,15 @@ class EventRepository @Inject constructor(
                 try {
                     eventDao.insert(it)
                 } catch (e: SQLiteException) {
-                    Timber.w(e, "Could not store an event, its conference is probably not known yet")
+                    Timber.w(e, "Could not store an event yet, its conference is probably unknown")
                 }
             }
 
-    /** The event is stored if necessary, because it could not be shown or get a play position otherwise */
+    /** The event and its conference are stored if necessary, because it could not be shown or get a play position otherwise */
     fun markAsOpened(eventId: String): Completable = eventDao.getEventById(eventId)
             .onErrorResumeNext(mediaService.getEvent(eventId)
                     .map { it.toEntity()!! }
+                    .flatMap { conferenceRepository.fetchIfUnknown(it.conferenceAcronym).andThen(Single.just(it)) }
                     .doOnSuccess { eventDao.insert(it) })
             .doOnSuccess { lastOpenedEvent.set(eventId) }
             .toCompletable()

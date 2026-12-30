@@ -31,8 +31,10 @@ class DetailViewModel @Inject constructor(
     fun init(eventId: String) {
         this.eventId = eventId
 
+        // not disposed, because this might fetch a whole conference, which should not stop when leaving the screen
+        repository.markAsOpened(eventId).subscribeBy(onError = { Timber.w(it, "Could not remember the opened event") })
+
         disposables.addAll(
-                repository.markAsOpened(eventId).subscribeBy(onError = { Timber.w(it, "Could not remember the opened event") }),
                 doToggleBookmark.subscribeBy(onError = { Timber.w("DetailViewModel - doToggleBookmark - onError $it") }),
                 doSavePlayedSeconds.subscribeBy(onError = { Timber.w("DetailViewModel - doSavePlayedSeconds - onError $it") })
         )

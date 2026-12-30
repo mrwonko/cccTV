@@ -132,6 +132,27 @@ class ConferenceRepositoryTest {
         verify(eventDao).insertAll(eventEntityList2)
     }
 
+    @Test
+    fun `unknown conferences are fetched with their events`() {
+        val conference = minimalConference.copy(acronym = "40c3", events = listOf(minimalEvent))
+        When calling conferenceDao.countConferences("40c3") itReturns 0
+        When calling mediaService.getConference("40c3") itReturns Single.just(conference)
+
+        repositoy.fetchIfUnknown("40c3").blockingAwait()
+
+        verify(conferenceDao).insert(conference.toEntity()!!)
+        verify(eventDao).insertAll(listOf(minimalEvent.toEntity("40c3")!!))
+    }
+
+    @Test
+    fun `known conferences are not fetched again`() {
+        When calling conferenceDao.countConferences("40c3") itReturns 1
+
+        repositoy.fetchIfUnknown("40c3").blockingAwait()
+
+        verify(mediaService, never()).getConference("40c3")
+    }
+
     private fun conferencesReleasedOn(vararg releases: Pair<String, LocalDate>) {
         val conferences = releases.map { (acronym, date) -> minimalConference.copy(acronym = acronym, eventLastReleasedAt = date) }
         When calling mediaService.getConferences() itReturns Single.just(ConferencesResponse(conferences))

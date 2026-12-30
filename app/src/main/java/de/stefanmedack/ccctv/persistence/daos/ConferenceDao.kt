@@ -22,6 +22,9 @@ interface ConferenceDao {
     @Query("SELECT * FROM Conferences WHERE acronym = :acronym")
     fun getConferenceByAcronym(acronym: String): Flowable<Conference>
 
+    @Query("SELECT COUNT(*) FROM Conferences WHERE acronym = :acronym")
+    fun countConferences(acronym: String): Int
+
     @Transaction
     @Query("SELECT * FROM Conferences")
     fun getConferencesWithEvents(): Flowable<List<ConferenceWithEvents>>
