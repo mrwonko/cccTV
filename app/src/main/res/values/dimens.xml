@@ -10,4 +10,6 @@
     <dimen name="speaker_image_card_width">120dp</dimen>
     <dimen name="speaker_image_card_height">120dp</dimen>
 
+    <!-- distance between the starts of the search and refresh buttons in the title -->
+    <dimen name="title_button_offset">76dp</dimen>
 </resources>

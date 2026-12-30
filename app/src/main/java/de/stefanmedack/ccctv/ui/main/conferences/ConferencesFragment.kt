@@ -7,6 +7,7 @@ import android.support.v17.leanback.app.BrowseSupportFragment
 import android.support.v17.leanback.app.BrowseSupportFragment.MainFragmentAdapterProvider
 import android.support.v17.leanback.app.VerticalGridSupportFragment
 import android.support.v17.leanback.widget.ArrayObjectAdapter
+import android.support.v17.leanback.widget.BrowseFrameLayout
 import android.support.v17.leanback.widget.FocusHighlight
 import android.support.v17.leanback.widget.OnItemViewClickedListener
 import android.support.v17.leanback.widget.VerticalGridPresenter
@@ -14,6 +15,7 @@ import android.view.View
 import android.widget.Toast
 import androidx.core.os.bundleOf
 import dagger.android.support.AndroidSupportInjection
+import de.stefanmedack.ccctv.R
 import de.stefanmedack.ccctv.model.ConferenceGroup
 import de.stefanmedack.ccctv.model.Resource
 import de.stefanmedack.ccctv.persistence.entities.Conference
@@ -57,6 +59,12 @@ class ConferencesFragment : VerticalGridSupportFragment(), MainFragmentAdapterPr
         super.onViewCreated(view, savedInstanceState)
 
         bindViewModel()
+    }
+
+    override fun onStart() {
+        super.onStart()
+        // The title of this fragment is empty, but would keep the focus from moving up to the title of the MainFragment
+        view?.findViewById<BrowseFrameLayout>(R.id.grid_frame)?.onFocusSearchListener = null
     }
 
     override fun onDestroy() {
