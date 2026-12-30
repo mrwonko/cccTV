@@ -8,10 +8,15 @@ import android.support.v17.leanback.widget.ArrayObjectAdapter
 import android.support.v17.leanback.widget.PlaybackControlsRow
 import android.support.v17.leanback.widget.PlaybackControlsRow.HighQualityAction.INDEX_OFF
 import android.support.v17.leanback.widget.PlaybackControlsRow.HighQualityAction.INDEX_ON
+import android.view.KeyEvent
+import android.view.View
 import de.stefanmedack.ccctv.ui.detail.playback.actions.AspectRatioAction
 
 class VideoMediaPlayerGlue<T : PlayerAdapter>(activity: Activity, playerAdapter: T)
     : PlaybackTransportControlGlue<T>(activity, playerAdapter) {
+
+    // The details screen starts the video as soon as it is loaded, but it should wait for the user
+    private var startedByUser = false
 
     private val pipAction = PlaybackControlsRow.PictureInPictureAction(activity)
     private val highQualityAction = PlaybackControlsRow.HighQualityAction(activity).apply { index = INDEX_ON }
@@ -27,7 +32,22 @@ class VideoMediaPlayerGlue<T : PlayerAdapter>(activity: Activity, playerAdapter:
         adapter?.add(aspectRatioAction)
     }
 
+    fun startByUser() {
+        startedByUser = true
+        play()
+    }
+
+    override fun play() {
+        if (startedByUser) super.play()
+    }
+
+    override fun onKey(v: View?, keyCode: Int, event: KeyEvent?): Boolean {
+        startedByUser = true
+        return super.onKey(v, keyCode, event)
+    }
+
     override fun onActionClicked(action: Action) {
+        startedByUser = true
         if (shouldDispatchAction(action)) {
             dispatchAction(action)
             return

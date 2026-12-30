@@ -33,6 +33,8 @@ class ExoPlayerAdapter(context: Context) : BaseExoPlayerAdapter(context) {
 
     private var recordings: Single<VideoPlaybackUiModel>? = null
 
+    private var startFromBeginning = false
+
     /** Called when the video could not be loaded or stopped because of an error, see [retry] */
     var playbackErrorListener: ((Throwable) -> Unit)? = null
 
@@ -48,7 +50,7 @@ class ExoPlayerAdapter(context: Context) : BaseExoPlayerAdapter(context) {
                     event = it.event
                     extractBestRecording(it.event)
                     prepareMediaForPlaying()
-                    if (it.retainedPlaybackSeconds > 0) {
+                    if (it.retainedPlaybackSeconds > 0 && !startFromBeginning) {
                         player.seekTo(it.retainedPlaybackSeconds * 1000L)
                     }
                 },
@@ -140,8 +142,10 @@ class ExoPlayerAdapter(context: Context) : BaseExoPlayerAdapter(context) {
 
     private var shouldTriggerDpadCenterKeyEvent = false
 
-    fun simpleSeekTo(newPosition: Long) {
-        seekTo(newPosition)
+    /** Unlike [seekTo], this also works while the video is still loading */
+    fun restart() {
+        startFromBeginning = true
+        player.seekTo(0)
         shouldTriggerDpadCenterKeyEvent = false
     }
 

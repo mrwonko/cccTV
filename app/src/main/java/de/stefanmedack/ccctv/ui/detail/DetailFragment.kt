@@ -75,6 +75,9 @@ class DetailFragment : DetailsSupportFragment() {
     private lateinit var loadingState: LoadingStateView
 
     private var playerAdapter: ExoPlayerAdapter? = null
+    private var playerGlue: VideoMediaPlayerGlue<ExoPlayerAdapter>? = null
+
+    private var shouldAnnounceResume = false
 
     private val bookmarkAction by lazy {
         Action(
@@ -177,13 +180,13 @@ class DetailFragment : DetailsSupportFragment() {
         onItemViewClickedListener = OnItemViewClickedListener { itemViewHolder, item, _, _ ->
             when (item) {
                 is Action -> when (item.id) {
-                    DETAIL_ACTION_PLAY -> try {
-                        detailsBackground.switchToVideo()
-                    } catch (e: Exception) {
-                        Timber.w(e, "Could not switch to video on detailsBackground - probably not initialized yet")
+                    DETAIL_ACTION_PLAY -> {
+                        if (shouldAnnounceResume) context?.toast(R.string.playback_resumed_toast)
+                        watch()
                     }
                     DETAIL_ACTION_RESTART -> {
-                        playerAdapter?.simpleSeekTo(0)
+                        playerAdapter?.restart()
+                        watch()
                         (detailsOverview.actionsAdapter as ArrayObjectAdapter).removeItems(1, 1)
                     }
                     DETAIL_ACTION_BOOKMARK -> viewModel.inputs.toggleBookmark()
@@ -194,6 +197,16 @@ class DetailFragment : DetailsSupportFragment() {
                 is SpeakerUiModel -> activity?.let { EventsActivity.startWithSearch(it, item.name) }
                 is Event -> activity?.let { DetailActivity.start(it, item, (itemViewHolder.view as ImageCardView).mainImageView) }
             }
+        }
+    }
+
+    private fun watch() {
+        shouldAnnounceResume = false
+        playerGlue?.startByUser()
+        try {
+            detailsBackground.switchToVideo()
+        } catch (e: Exception) {
+            Timber.w(e, "Could not switch to video on detailsBackground - probably not initialized yet")
         }
     }
 
@@ -242,6 +255,7 @@ class DetailFragment : DetailsSupportFragment() {
                 mediaPlayerGlue.title = result.event.title
                 mediaPlayerGlue.subtitle = result.event.subtitle
 
+                playerGlue = mediaPlayerGlue
                 detailsBackground.setupVideoPlayback(mediaPlayerGlue)
             }
         }
@@ -265,7 +279,7 @@ class DetailFragment : DetailsSupportFragment() {
                         EMPTY_STRING,
                         context?.getDrawable(R.drawable.ic_restart)
                 ))
-                context?.toast(R.string.playback_resumed_toast)
+                shouldAnnounceResume = true
             }
 
             // add bookmark-button to DetailOverviewRow on the very top
