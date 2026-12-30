@@ -38,6 +38,7 @@ class C3MediaModule {
         val interceptor = HttpLoggingInterceptor()
         interceptor.level = HttpLoggingInterceptor.Level.HEADERS
         return OkHttpClient.Builder().run {
+            addInterceptor { it.proceed(it.request().newBuilder().header("User-Agent", BuildConfig.USER_AGENT).build()) }
             addNetworkInterceptor(interceptor)
             if (null != cacheDir) {
                 val responseCache = File(cacheDir, "HttpResponseCache")

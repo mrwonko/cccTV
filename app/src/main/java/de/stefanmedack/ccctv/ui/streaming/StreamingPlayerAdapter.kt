@@ -19,6 +19,7 @@ import com.google.android.exoplayer2.trackselection.TrackSelectionArray
 import com.google.android.exoplayer2.upstream.DefaultHttpDataSource
 import com.google.android.exoplayer2.upstream.DefaultHttpDataSourceFactory
 import com.google.android.exoplayer2.util.Util
+import de.stefanmedack.ccctv.BuildConfig
 import de.stefanmedack.ccctv.R
 
 // TODO this is a second ExoPlayerAdapter implementation, which is obsolete in case it gets merged with the original one
@@ -205,8 +206,7 @@ class StreamingPlayerAdapter(context: Context) : PlayerAdapter(), Player.EventLi
      * @return MediaSource for the player
      */
     fun onCreateMediaSource(uri: Uri): MediaSource {
-        val userAgent = Util.getUserAgent(context, "StreamingPlayerAdapter")
-        val dataSourceFactory = DefaultHttpDataSourceFactory(userAgent, null, DefaultHttpDataSource.DEFAULT_CONNECT_TIMEOUT_MILLIS,
+        val dataSourceFactory = DefaultHttpDataSourceFactory(BuildConfig.USER_AGENT, null, DefaultHttpDataSource.DEFAULT_CONNECT_TIMEOUT_MILLIS,
                 DefaultHttpDataSource.DEFAULT_READ_TIMEOUT_MILLIS, true)
         return if (Util.inferContentType(uri) == C.TYPE_HLS) {
             HlsMediaSource.Factory(dataSourceFactory).createMediaSource(uri)

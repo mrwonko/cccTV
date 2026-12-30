@@ -16,7 +16,7 @@ import com.google.android.exoplayer2.trackselection.DefaultTrackSelector
 import com.google.android.exoplayer2.trackselection.TrackSelectionArray
 import com.google.android.exoplayer2.upstream.DefaultHttpDataSource
 import com.google.android.exoplayer2.upstream.DefaultHttpDataSourceFactory
-import com.google.android.exoplayer2.util.Util
+import de.stefanmedack.ccctv.BuildConfig
 import de.stefanmedack.ccctv.R
 
 open class BaseExoPlayerAdapter(private val context: Context) : PlayerAdapter(), Player.EventListener {
@@ -167,9 +167,8 @@ open class BaseExoPlayerAdapter(private val context: Context) : PlayerAdapter(),
      * @return MediaSource for the player
      */
     internal fun onCreateMediaSource(uri: Uri): MediaSource {
-        val userAgent = Util.getUserAgent(context, "BaseExoPlayerAdapter")
         return ExtractorMediaSource(uri,
-                DefaultHttpDataSourceFactory(userAgent, null, DefaultHttpDataSource.DEFAULT_CONNECT_TIMEOUT_MILLIS,
+                DefaultHttpDataSourceFactory(BuildConfig.USER_AGENT, null, DefaultHttpDataSource.DEFAULT_CONNECT_TIMEOUT_MILLIS,
                         DefaultHttpDataSource.DEFAULT_READ_TIMEOUT_MILLIS, true),
                 DefaultExtractorsFactory(), null, null)
     }
