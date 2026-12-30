@@ -5,7 +5,6 @@ apply plugin: 'kotlin-android'
 apply plugin: 'kotlin-android-extensions'
 apply plugin: 'kotlin-kapt'
 apply plugin: 'com.github.ben-manes.versions'
-apply plugin: 'io.fabric'
 apply plugin: 'com.google.gms.oss.licenses.plugin'
 
 ext {
@@ -14,7 +13,6 @@ ext {
     archComponentsLifecycleVersion = "1.1.0"
     assertjVersion = "3.8.0"
     c3mediaVersion = "1.1.0"
-    crashlyticsVersion = "2.9.0"
     daggerVersion = "2.14.1"
     exoplayerVersion = "2.7.0"
     glideVersion = "4.6.1"
@@ -158,11 +156,6 @@ dependencies {
 
     // timber - better logging
     implementation "com.jakewharton.timber:timber:$timberVersion"
-
-    // Crashlytics
-    implementation("com.crashlytics.sdk.android:crashlytics:$crashlyticsVersion@aar") {
-        transitive = true
-    }
 
     // Gson
     implementation "com.google.code.gson:gson:$gsonVersion"
