@@ -36,10 +36,12 @@ class TvClientTest {
         assertEquals("abc", client.confirmPairing("012345"))
         response = 200 to """{"title":"Vorträge"}"""
         assertEquals("Vorträge", client.open("https://x", "abc"))
+        assertEquals("Vorträge", client.watchLater("https://x", "abc"))
 
         assertEquals("""POST /v1/pair null {"name":"Phone"}""", requests[0])
         assertEquals("""POST /v1/pair/confirm null {"code":"012345"}""", requests[1])
         assertEquals("POST /v1/open Bearer abc", requests[2].substringBefore(" {"))
+        assertEquals("POST /v1/watch-later Bearer abc", requests[3].substringBefore(" {"))
     }
 
     @Test

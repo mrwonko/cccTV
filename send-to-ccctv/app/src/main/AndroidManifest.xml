@@ -29,6 +29,20 @@
                 <data android:mimeType="text/plain" />
             </intent-filter>
         </activity>
+
+        <!-- second entry in the share menu, see SendActivity.watchLater -->
+        <activity-alias
+            android:name=".WatchLater"
+            android:exported="true"
+            android:label="@string/watch_later"
+            android:targetActivity=".SendActivity">
+
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity-alias>
     </application>
 
 </manifest>

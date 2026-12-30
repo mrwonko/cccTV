@@ -15,7 +15,7 @@ The Logo ["Voctocat"][voctocat] is kindly provided by [Blinry][blinry] under CC 
 
 ## Sending talks from a phone
 
-The Android app ["Send to cccTV"](send-to-ccctv/README.md) in the folder `send-to-ccctv` opens shared links to talks on the TV.
+The Android app ["Send to cccTV"](send-to-ccctv/README.md) in the folder `send-to-ccctv` opens shared links to talks on the TV or adds them to the watchlist.
 
 ## Screenshots
 

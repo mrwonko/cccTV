@@ -1,12 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Send to cccTV</string>
+    <string name="watch_later">Watch later in cccTV</string>
     <string name="no_talk_link">This is not a link to a talk on media.ccc.de.</string>
     <string name="searching">Searching for your TV…</string>
     <string name="no_tv_found">No TV found yet. Open cccTV on the TV and make sure that both devices are in the same Wi-Fi.</string>
     <string name="choose_tv">Where do you want to watch?</string>
     <string name="sending">Sending to %1$s…</string>
     <string name="sent">“%1$s” is open on %2$s</string>
+    <string name="added">“%1$s” is on the watchlist of %2$s</string>
     <string name="pairing">Pairing with %1$s…</string>
     <string name="enter_code">Enter the code which %1$s is showing:</string>
     <string name="code_hint">Code</string>
@@ -16,5 +18,5 @@
     <string name="not_reachable">Could not reach the TV. Is cccTV still open?\n\n%1$s</string>
     <string name="choose_tv_to_pair">Which TV do you want to pair with?</string>
     <string name="already_paired">%1$s (paired)</string>
-    <string name="paired">Paired with %1$s.\n\nTo watch a talk there, share it from media.ccc.de on this phone and choose “Send to cccTV”. cccTV has to be open on the TV.</string>
+    <string name="paired">Paired with %1$s.\n\nTo watch a talk there, share it from media.ccc.de on this phone and choose “Send to cccTV” or “Watch later in cccTV”. cccTV has to be open on the TV.</string>
 </resources>

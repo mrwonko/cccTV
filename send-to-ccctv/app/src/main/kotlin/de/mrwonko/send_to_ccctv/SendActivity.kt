@@ -20,7 +20,7 @@ import java.io.IOException
 import java.util.concurrent.Executors
 
 /**
- * Sends a shared link to a TV. Does so without asking if the last used TV is available.
+ * Sends a shared link to a TV, to open it or add it to the watchlist. Does so without asking if the last used TV is available.
  *
  * Without a link, when opened from the launcher, it only pairs with a TV.
  */
@@ -38,13 +38,16 @@ class SendActivity : Activity() {
     private lateinit var action: Button
 
     private var link: String? = null
+
+    /** Whether "Watch later" was chosen in the share menu, which is an alias of this activity */
+    private val watchLater by lazy { componentName.shortClassName == ".WatchLater" }
     private var tvs = listOf<Tv>()
     private var searching = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.send)
-        setTitle(R.string.app_name)
+        setTitle(if (watchLater) R.string.watch_later else R.string.app_name)
         window.setLayout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.WRAP_CONTENT)
         progress = findViewById(R.id.progress)
         message = findViewById(R.id.message)
@@ -103,12 +106,15 @@ class SendActivity : Activity() {
         searching = false
         val token = pairedTvs.token(tv.name) ?: return startPairing(tv)
         showProgress(getString(R.string.sending, tv.name))
-        request({ TvClient(tv.host, tv.port).open(link, token) }, onRetry = ::search, onError = { error ->
+        request({
+            val client = TvClient(tv.host, tv.port)
+            if (watchLater) client.watchLater(link, token) else client.open(link, token)
+        }, onRetry = ::search, onError = { error ->
             // the TV has forgotten this phone
             (error.status == 401).also { if (it) startPairing(tv) }
         }) { title ->
             pairedTvs.lastUsed = tv.name
-            Toast.makeText(this, getString(R.string.sent, title, tv.name), Toast.LENGTH_LONG).show()
+            Toast.makeText(this, getString(if (watchLater) R.string.added else R.string.sent, title, tv.name), Toast.LENGTH_LONG).show()
             finish()
         }
     }

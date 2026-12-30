@@ -17,13 +17,17 @@ class TvClient(private val host: String, private val port: Int) {
         post("/v1/pair", JSONObject().put("name", deviceName))
     }
 
-    /** Returns the token for [open] */
+    /** Returns the token for [open] and [watchLater] */
     fun confirmPairing(code: String): String =
         post("/v1/pair/confirm", JSONObject().put("code", code)).getString("token")
 
     /** Returns the title of the talk */
     fun open(link: String, token: String): String =
         post("/v1/open", JSONObject().put("url", link), token).getString("title")
+
+    /** Adds the talk to the watchlist and returns its title */
+    fun watchLater(link: String, token: String): String =
+        post("/v1/watch-later", JSONObject().put("url", link), token).getString("title")
 
     private fun post(path: String, body: JSONObject, token: String? = null): JSONObject {
         val connection = URI("http", null, host, port, path, null, null).toURL().openConnection() as HttpURLConnection

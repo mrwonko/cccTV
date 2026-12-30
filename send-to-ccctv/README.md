@@ -1,6 +1,10 @@
 # Send to cccTV
 
-Android app which adds "Send to cccTV" to the share menu, to open talks from media.ccc.de on a TV.
+Android app which adds two entries to the share menu for talks from media.ccc.de:
+
+* "Send to cccTV" opens the talk on a TV
+* "Watch later in cccTV" adds it to the watchlist there
+
 It needs the version of cccTV in this repository, which has to be open on the TV. Both devices have to be in the same network.
 
 The TV shows a code the first time, which has to be entered on the phone. After that, sharing a link opens it right away.
