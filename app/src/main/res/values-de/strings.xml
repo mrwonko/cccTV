@@ -79,6 +79,7 @@
     <string name="refresh_finished">Alle Videos sind auf dem neuesten Stand.</string>
     <string name="refresh_progress">Lade Konferenz %1$d von %2$d</string>
     <string name="action_refresh">Aktualisieren</string>
+    <string name="action_close">Schließen</string>
     <string name="home_empty">Es wurden noch keine Videos geladen. Beim ersten Mal dauert es eine Weile, alle Konferenzen zu laden.</string>
     <string name="action_load_videos">Videos laden</string>
 

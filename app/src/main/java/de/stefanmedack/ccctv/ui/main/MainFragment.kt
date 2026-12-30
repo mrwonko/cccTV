@@ -10,7 +10,9 @@ import android.support.v17.leanback.app.BrowseSupportFragment
 import android.support.v17.leanback.widget.*
 import android.support.v4.content.ContextCompat
 import android.view.KeyEvent
+import android.view.LayoutInflater
 import android.view.View
+import android.view.ViewGroup
 import dagger.android.support.AndroidSupportInjection
 import de.stefanmedack.ccctv.R
 import de.stefanmedack.ccctv.model.Resource
@@ -20,9 +22,9 @@ import de.stefanmedack.ccctv.ui.main.MainFragmentFactory.Companion.KEY_ABOUT_PAG
 import de.stefanmedack.ccctv.ui.main.MainFragmentFactory.Companion.KEY_ABOUT_SECTION
 import de.stefanmedack.ccctv.ui.main.MainFragmentFactory.Companion.KEY_LIBRARY_SECTION
 import de.stefanmedack.ccctv.ui.main.MainFragmentFactory.Companion.KEY_LIBRARY_PAGE
-import de.stefanmedack.ccctv.ui.main.MainFragmentFactory.Companion.KEY_REFRESH_PAGE
 import de.stefanmedack.ccctv.ui.main.MainFragmentFactory.Companion.KEY_STREAMING_PAGE
 import de.stefanmedack.ccctv.ui.main.MainFragmentFactory.Companion.KEY_STREAMING_SECTION
+import de.stefanmedack.ccctv.ui.refresh.RefreshActivity
 import de.stefanmedack.ccctv.ui.search.SearchActivity
 import de.stefanmedack.ccctv.util.CONFERENCE_GROUP_TRANSLATIONS
 import de.stefanmedack.ccctv.util.plusAssign
@@ -51,6 +53,9 @@ class MainFragment : BrowseSupportFragment() {
         prepareEntranceTransition()
     }
 
+    override fun onInflateTitleView(inflater: LayoutInflater, parent: ViewGroup?, savedInstanceState: Bundle?): View =
+            inflater.inflate(R.layout.main_title, parent, false)
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
@@ -70,6 +75,7 @@ class MainFragment : BrowseSupportFragment() {
         badgeDrawable = ContextCompat.getDrawable(context, R.drawable.voctocat)
 
         setOnSearchClickedListener { activity?.startActivity(Intent(activity, SearchActivity::class.java)) }
+        (titleView as? MainTitleView)?.setOnRefreshClickedListener { activity?.let { RefreshActivity.start(it) } }
 
         mainFragmentRegistry.registerFragment(PageRow::class.java, MainFragmentFactory())
     }
@@ -103,7 +109,6 @@ class MainFragment : BrowseSupportFragment() {
                     }
                     it += DividerRow()
                     it += SectionRow(HeaderItem(KEY_ABOUT_SECTION, getString(R.string.main_more_header)))
-                    it += PageRow(HeaderItem(KEY_REFRESH_PAGE, getString(R.string.main_refresh)))
                     it += PageRow(HeaderItem(KEY_ABOUT_PAGE, getString(R.string.main_about_app)))
                 }
                 loadingState.hide()

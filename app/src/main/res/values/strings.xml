@@ -79,6 +79,7 @@
     <string name="refresh_finished">All videos are up to date.</string>
     <string name="refresh_progress">Loading conference %1$d of %2$d</string>
     <string name="action_refresh">Refresh</string>
+    <string name="action_close">Close</string>
     <string name="home_empty">No videos have been loaded yet. Loading all conferences for the first time takes a while.</string>
     <string name="action_load_videos">Load videos</string>
 

@@ -4,7 +4,6 @@ import dagger.Module
 import dagger.android.ContributesAndroidInjector
 import de.stefanmedack.ccctv.ui.main.conferences.ConferencesFragment
 import de.stefanmedack.ccctv.ui.main.home.HomeFragment
-import de.stefanmedack.ccctv.ui.main.refresh.RefreshFragment
 import de.stefanmedack.ccctv.ui.main.streaming.LiveStreamingFragment
 
 @Module
@@ -21,8 +20,5 @@ abstract class MainModule {
 
     @ContributesAndroidInjector
     abstract fun contributeLiveStreamingFragment(): LiveStreamingFragment
-
-    @ContributesAndroidInjector
-    abstract fun contributeRefreshFragment(): RefreshFragment
 
 }

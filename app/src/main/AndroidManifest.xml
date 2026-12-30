@@ -89,6 +89,8 @@
 
         <activity android:name=".ui.search.SearchActivity"/>
 
+        <activity android:name=".ui.refresh.RefreshActivity"/>
+
         <activity
             android:name="com.google.android.gms.oss.licenses.OssLicensesMenuActivity"
             android:theme="@style/Theme.AppCompat"

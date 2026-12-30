@@ -8,6 +8,8 @@ import de.stefanmedack.ccctv.ui.events.EventsActivity
 import de.stefanmedack.ccctv.ui.events.EventsModule
 import de.stefanmedack.ccctv.ui.main.MainActivity
 import de.stefanmedack.ccctv.ui.main.MainModule
+import de.stefanmedack.ccctv.ui.refresh.RefreshActivity
+import de.stefanmedack.ccctv.ui.refresh.RefreshModule
 import de.stefanmedack.ccctv.ui.search.SearchActivity
 import de.stefanmedack.ccctv.ui.search.SearchModule
 
@@ -27,5 +29,8 @@ abstract class ActivityBuilderModule {
 
     @ContributesAndroidInjector(modules = [SearchModule::class])
     abstract fun contributeSearch(): SearchActivity
+
+    @ContributesAndroidInjector(modules = [RefreshModule::class])
+    abstract fun contributeRefresh(): RefreshActivity
 
 }
