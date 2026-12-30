@@ -65,6 +65,14 @@
     <string name="cg_other_conferences">More Conferences</string>
     <string name="cg_other">Even More…</string>
 
+    <!-- Errors -->
+    <string name="action_retry">Retry</string>
+    <string name="error_server_busy">media.ccc.de is overloaded or unavailable right now. Please try again in a moment.</string>
+    <string name="error_timeout">media.ccc.de took too long to answer. Please try again.</string>
+    <string name="error_no_connection">Could not reach media.ccc.de. Please check your internet connection.</string>
+    <string name="error_not_found">media.ccc.de does not have this content (anymore).</string>
+    <string name="error_generic">Something went wrong while loading.</string>
+
     <string name="implement_me_toast">Uups, this feature is still missing - check back later</string>
 
 </resources>

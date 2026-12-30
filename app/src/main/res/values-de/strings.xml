@@ -65,6 +65,14 @@
     <string name="cg_other_conferences">Weitere Konferenzen</string>
     <string name="cg_other">Noch mehr…</string>
 
+    <!-- Errors -->
+    <string name="action_retry">Erneut versuchen</string>
+    <string name="error_server_busy">media.ccc.de ist gerade überlastet oder nicht verfügbar. Bitte versuche es gleich noch einmal.</string>
+    <string name="error_timeout">media.ccc.de hat zu lange nicht geantwortet. Bitte versuche es noch einmal.</string>
+    <string name="error_no_connection">media.ccc.de ist nicht erreichbar. Bitte überprüfe Deine Internetverbindung.</string>
+    <string name="error_not_found">Diesen Inhalt gibt es auf media.ccc.de nicht (mehr).</string>
+    <string name="error_generic">Beim Laden ist etwas schiefgelaufen.</string>
+
     <string name="implement_me_toast">Uups, under construction. Beim nächsten Mal ist hier aber bestimmt etwas.</string>
 
 </resources>
