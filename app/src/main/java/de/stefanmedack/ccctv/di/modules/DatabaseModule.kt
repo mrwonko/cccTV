@@ -6,8 +6,8 @@ import dagger.Module
 import dagger.Provides
 import de.stefanmedack.ccctv.di.Scopes.ApplicationContext
 import de.stefanmedack.ccctv.persistence.C3Db
+import de.stefanmedack.ccctv.persistence.EventIndices
 import de.stefanmedack.ccctv.persistence.MIGRATION_5_6
-import de.stefanmedack.ccctv.persistence.MIGRATION_6_7
 import de.stefanmedack.ccctv.persistence.daos.BookmarkDao
 import de.stefanmedack.ccctv.persistence.daos.ConferenceDao
 import de.stefanmedack.ccctv.persistence.daos.ConferenceUpdateDao
@@ -22,7 +22,8 @@ class DatabaseModule {
     @Singleton
     fun provideDb(@ApplicationContext context: Context): C3Db = Room
             .databaseBuilder(context, C3Db::class.java, "ccc.db")
-            .addMigrations(MIGRATION_5_6, MIGRATION_6_7)
+            .addMigrations(MIGRATION_5_6)
+            .addCallback(EventIndices)
             .fallbackToDestructiveMigration()
             // .inMemoryDatabaseBuilder(context, C3Db::class.java)
             .build()
