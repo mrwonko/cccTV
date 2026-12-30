@@ -9,6 +9,7 @@ import de.stefanmedack.ccctv.util.applySchedulers
 import info.metadude.kotlin.library.c3media.RxC3MediaService
 import io.reactivex.Flowable
 import io.reactivex.Single
+import io.reactivex.processors.BehaviorProcessor
 import javax.inject.Inject
 import javax.inject.Singleton
 import de.stefanmedack.ccctv.persistence.entities.Conference as ConferenceEntity
@@ -20,6 +21,11 @@ class ConferenceRepository @Inject constructor(
         private val conferenceDao: ConferenceDao,
         private val eventDao: EventDao
 ) {
+    private val updateStateProcessor = BehaviorProcessor.createDefault<Resource<Unit>>(Resource.Loading()).toSerialized()
+
+    /** State of the most recent [updateContent] */
+    val updateState: Flowable<Resource<Unit>> = updateStateProcessor.onBackpressureLatest()
+
     val conferences: Flowable<Resource<List<ConferenceEntity>>>
         get() = conferenceResource(forceUpdate = false)
 
@@ -41,6 +47,9 @@ class ConferenceRepository @Inject constructor(
             }, MAX_PARALLEL_UPDATES)
             .applySchedulers()
             .toList()
+            .doOnSubscribe { updateStateProcessor.onNext(Resource.Loading()) }
+            .doOnSuccess { updateStateProcessor.onNext(Resource.Success(Unit)) }
+            .doOnError { updateStateProcessor.onNext(Resource.Error("Could not update content", cause = it)) }
 
     private fun conferenceResource(forceUpdate: Boolean): Flowable<Resource<List<ConferenceEntity>>> = object
         : NetworkBoundResource<List<ConferenceEntity>, List<ConferenceRemote>>() {

@@ -9,4 +9,7 @@ data class HomeUiModel(
         val trendingEvents: List<Event>,
         val popularEvents: List<Event>,
         val recentEvents: List<Event>
-)
+) {
+    val isEmpty: Boolean
+        get() = listOf(bookmarkedEvents, playedEvents, promotedEvents, trendingEvents, popularEvents, recentEvents).all { it.isEmpty() }
+}

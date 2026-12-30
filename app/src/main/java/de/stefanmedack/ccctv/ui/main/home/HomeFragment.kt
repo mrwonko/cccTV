@@ -5,15 +5,22 @@ import android.arch.lifecycle.ViewModelProviders
 import android.os.Bundle
 import android.support.v17.leanback.app.RowsSupportFragment
 import android.support.v17.leanback.widget.*
+import android.view.LayoutInflater
 import android.view.View
+import android.view.ViewGroup
+import android.widget.FrameLayout
 import dagger.android.support.AndroidSupportInjection
 import de.stefanmedack.ccctv.R
+import de.stefanmedack.ccctv.model.Resource
 import de.stefanmedack.ccctv.persistence.entities.Event
+import de.stefanmedack.ccctv.ui.base.LoadingStateView
 import de.stefanmedack.ccctv.ui.cards.EventCardPresenter
 import de.stefanmedack.ccctv.ui.detail.DetailActivity
 import de.stefanmedack.ccctv.ui.main.home.uiModel.HomeUiModel
 import io.reactivex.disposables.CompositeDisposable
+import io.reactivex.rxkotlin.Flowables
 import io.reactivex.rxkotlin.subscribeBy
+import timber.log.Timber
 import javax.inject.Inject
 
 class HomeFragment : RowsSupportFragment() {
@@ -26,6 +33,8 @@ class HomeFragment : RowsSupportFragment() {
     }
 
     private val disposables = CompositeDisposable()
+
+    private lateinit var loadingState: LoadingStateView
 
     private val bookmarkHeaderString by lazy { getString(R.string.home_header_bookmarked) }
     private val playedHeaderString by lazy { getString(R.string.home_header_played) }
@@ -41,6 +50,14 @@ class HomeFragment : RowsSupportFragment() {
         override fun areItemsTheSame(oldItem: Event, newItem: Event) = oldItem.id == newItem.id
         override fun areContentsTheSame(oldItem: Event, newItem: Event) = oldItem == newItem
     }
+
+    // the root view of a RowsFragment is a list, which has to be wrapped to show the loading state on top of it
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? =
+            FrameLayout(inflater.context).apply {
+                layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+                addView(super.onCreateView(inflater, this, savedInstanceState))
+                loadingState = LoadingStateView.attachTo(this).apply { focusRetryOnError = false }
+            }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         AndroidSupportInjection.inject(this)
@@ -67,10 +84,13 @@ class HomeFragment : RowsSupportFragment() {
     }
 
     private fun bindViewModel() {
-        disposables.add(viewModel.outputs.data
+        disposables.add(Flowables.combineLatest(viewModel.outputs.data, viewModel.outputs.updateState)
                 .subscribeBy(
-                        onNext = { render(it) },
-                        onError = { it.printStackTrace() }
+                        onNext = { (data, updateState) ->
+                            render(data)
+                            renderLoadingState(data, updateState)
+                        },
+                        onError = { Timber.w(it, "Could not load home screen") }
                 )
         )
     }
@@ -85,6 +105,18 @@ class HomeFragment : RowsSupportFragment() {
             adapter.updateEventsRow(trendingHeaderString, data.trendingEvents)
             adapter.updateEventsRow(popularHeaderString, data.popularEvents)
             adapter.updateEventsRow(recentHeaderString, data.recentEvents)
+        }
+    }
+
+    // content is updated in the background, so its state only matters as long as there is nothing else to show
+    private fun renderLoadingState(data: HomeUiModel, updateState: Resource<Unit>) {
+        val isContentVisible = !data.isEmpty || updateState is Resource.Success
+        // an empty list would otherwise take the focus away from the retry button
+        verticalGridView.visibility = if (isContentVisible) View.VISIBLE else View.INVISIBLE
+        when {
+            isContentVisible -> loadingState.hide()
+            updateState is Resource.Error -> loadingState.showError(updateState.cause, onRetry = viewModel.inputs::retryUpdate)
+            else -> loadingState.showLoading()
         }
     }
 
