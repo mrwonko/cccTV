@@ -77,7 +77,7 @@ open class BaseExoPlayerAdapter(private val context: Context) : PlayerAdapter(),
      * according to the state of buffering.
      */
     internal fun notifyBufferingStartEnd() {
-        callback.onBufferingStateChanged(this@BaseExoPlayerAdapter, bufferingStart || !initialized)
+        callback.onBufferingStateChanged(this@BaseExoPlayerAdapter, bufferingStart || (!initialized && player.playbackState != Player.STATE_IDLE))
     }
 
     /**

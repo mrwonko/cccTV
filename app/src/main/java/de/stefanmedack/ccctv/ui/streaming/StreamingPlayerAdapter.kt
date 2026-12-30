@@ -91,7 +91,7 @@ class StreamingPlayerAdapter(context: Context) : PlayerAdapter(), Player.EventLi
      */
     internal fun notifyBufferingStartEnd() {
         callback.onBufferingStateChanged(this@StreamingPlayerAdapter,
-                mBufferingStart || !mInitialized)
+                mBufferingStart || (!mInitialized && mPlayer.playbackState != Player.STATE_IDLE))
     }
 
     /**
